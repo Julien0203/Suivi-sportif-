@@ -563,7 +563,7 @@ function calcSessionVol(exs) {
 }
 
 function getLastSession(mg, wt) {
-  return S.workouts.filter(w => w.muscleGroup===mg && w.weekType===wt).sort((a,b) => b.date.localeCompare(a.date))[0] || null;
+  return S.workouts.filter(w => w.muscleGroup===mg && w.weekType===wt && w.id !== wkState.editId).sort((a,b) => b.date.localeCompare(a.date))[0] || null;
 }
 
 // Lettre de la semaine (A/B) d'après la date : parité du numéro de semaine, sans choix manuel.
@@ -604,7 +604,7 @@ function sessionTitle(g, v) { return `${WORKOUT_PLAN[g]?.label || groupLabel(g)}
 // Dernière perf connue d'un exercice (par son nom, ancien nom compris), quelle que soit la séance
 function lastExFor(name) {
   const names = [name, ...(PREV_ALIASES[name] || [])];
-  const sorted = [...S.workouts].sort((a, b) => b.date.localeCompare(a.date));
+  const sorted = [...S.workouts].filter(w => w.id !== wkState.editId).sort((a, b) => b.date.localeCompare(a.date));
   for (const w of sorted) {
     const ex = (w.exercises || []).find(e => names.includes(e.name));
     if (ex && ex.sets?.some(st => parseFloat(st.weight) > 0)) return ex;
@@ -823,7 +823,7 @@ function renderDashboard() {
     </section>` : `
     <section class="banner">
       <div class="banner-txt">
-        <div class="banner-k">${draft ? 'Séance en cours' : `Semaine ${v[0]} · ${rot} sur 6`}</div>
+        <div class="banner-k">${draft ? (draft.editId ? 'Modification en cours' : 'Séance en cours') : `Semaine ${v[0]} · ${rot} sur 6`}</div>
         <div class="banner-n">${sessionTitle(g, v)}</div>
         <div class="banner-m">${WORKOUT_PLAN[g].focus?.[v] || ''}<br>${plan.length} exercices · ${nSets} séries<br>≈ ${mins} min</div>
         <button class="banner-btn" onclick="startSeance()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>${draft ? 'Reprendre' : 'Démarrer'}</button>
@@ -898,7 +898,7 @@ function dashWater(ml) {
 // Brouillon de séance commencée (au moins une valeur saisie) → { mg, wt } ou null
 function activeWkDraft() {
   if (!hasActiveWkDraft()) return null;
-  try { const d = JSON.parse(localStorage.getItem(WK_DRAFT_KEY)); return WORKOUT_PLAN[d.mg]?.[d.wt] ? { mg: d.mg, wt: d.wt } : null; }
+  try { const d = JSON.parse(localStorage.getItem(WK_DRAFT_KEY)); return WORKOUT_PLAN[d.mg]?.[d.wt] ? { mg: d.mg, wt: d.wt, editId: d.editId || null } : null; }
   catch { return null; }
 }
 
@@ -981,6 +981,7 @@ function saveWkDraft() {
     inputs, done: Object.keys(wkState.doneSets || {}).filter(k => wkState.doneSets[k]),
     override: wkState.override?.key === mg + wt ? wkState.override.exos : null,
     feel: wkState.feel || {},
+    ...(wkState.editId ? { editId: wkState.editId } : {}),
     startTs: wkTimer.startTs || null, _ts: Date.now()
   }));
 }
@@ -1046,7 +1047,7 @@ function renderWorkout() {
   // Séance reprise depuis un brouillon : on garde SA date (sinon une séance finie le lendemain serait mal datée)
   wkState.date     = (draft && draft.mg === wkState.muscleGroup && draft.wt === wkState.weekType && draft.date) ? draft.date : todayStr();
   // Après un rechargement iOS en pleine séance : le chrono reprend là où il en était
-  if (!wkTimer.startTs && draft?.startTs && draft.mg === wkState.muscleGroup && draft.wt === wkState.weekType) {
+  if (!wkTimer.startTs && draft?.startTs && !draft.editId && draft.mg === wkState.muscleGroup && draft.wt === wkState.weekType) {
     wkTimer.startTs = draft.startTs;
     startWkTimer();
   }
@@ -1078,6 +1079,8 @@ function renderWorkoutForm() {
   const mg   = wkState.muscleGroup;
   const wt   = wkState.weekType;
   const draft = loadWkDraft(mg, wt);
+  // Séance enregistrée rouverte pour être modifiée : à connaître avant de chercher les références (dernière perf, records)
+  wkState.editId = draft?.editId || null;
   // Séance modifiée (remplacement / ordre) reprise du brouillon
   wkState.override = Array.isArray(draft?.override) ? { key: mg + wt, exos: draft.override } : null;
   const exos = sessionExos(mg, wt);
@@ -1108,7 +1111,11 @@ function renderWorkoutForm() {
         <div class="wk-titles"><div class="view-kicker">Semaine ${wt[0]} · séance ${rot} sur 6</div><h1 class="view-title">${sessionTitle(mg, wt)}</h1>${m.focus?.[wt] ? `<div class="wk-focus">${m.focus[wt]}</div>` : ''}</div>
       </div>
     </header>
-    ${chipRow(SEANCE_CHIPS, mg, 'setSeanceGroup')}
+    ${wkState.editId ? `
+    <div class="edit-banner">
+      <b>Modification de la séance du ${formatDate(wkState.date)}</b>
+      <span>Corrige ou complète les séries, valide-les (✓), puis touche « Enregistrer ». L'ancienne version est remplacée.</span>
+    </div>` : chipRow(SEANCE_CHIPS, mg, 'setSeanceGroup')}
     <div class="wk-meta">
       <label class="date-chip">${ICON_CAL}<input type="date" id="wk-date" value="${wkState.date}" max="${todayStr()}" aria-label="Date de la séance" onchange="wkState.date=this.value||todayStr();saveWkDraft()"></label>
       <span class="wk-ref">${last ? `Réf. ${fmtVol(last.totalVolume)} kg <span id="session-delta"></span>` : 'Première fois'}</span>
@@ -1124,7 +1131,7 @@ function renderWorkoutForm() {
       <span class="prog wk-prog"><i id="wk-prog-fill" style="width:0%"></i></span>
     </div>
     <div class="ex-list">${exos.map((ex, ei) => exCard(ex, ei, mg, last, draft)).join('')}</div>
-    <button class="cancel-seance" id="cancel-seance" onclick="askCancelSeance()" ${(wkTimer.startTs || draft) ? '' : 'hidden'}>Annuler la séance</button>
+    <button class="cancel-seance" id="cancel-seance" onclick="askCancelSeance()" ${(wkTimer.startTs || draft) ? '' : 'hidden'}>${wkState.editId ? 'Abandonner les modifications' : 'Annuler la séance'}</button>
     <div class="spacer"></div>
   `;
   mountRunbar();
@@ -1382,7 +1389,7 @@ function validateSet(ei, si) {
   if (!(parseInt(re.value) > 0))   { re.focus(); showToast('Entre le nombre de reps'); return; }
   wkState.doneSets[key] = true;
   haptic([10, 20, 10]);
-  if (!wkTimer.startTs) startWkTimer();
+  if (!wkTimer.startTs && !wkState.editId) startWkTimer();
   updateVols();
   if (document.getElementById(`set-row-${ei}-${si}`)?.classList.contains('pr')) {
     const w = parseFloat(we.value), r = parseInt(re.value);
@@ -1391,8 +1398,8 @@ function validateSet(ei, si) {
     showToast(`🏆 Record · ${exos[ei].name} · ${String(w).replace('.', ',')} kg × ${r} (1RM ≈ ${Math.round(e1rm(w + extra, r))} kg)`);
   }
   const next = firstOpenEx(exos);
-  if (next === null) { stopTimer(); showToast('Séance complète · tu peux terminer'); return; }
-  startRestTimer(restSeconds(exos[ei].rest));
+  if (next === null) { stopTimer(); showToast(wkState.editId ? 'Tout est validé · tu peux enregistrer' : 'Séance complète · tu peux terminer'); return; }
+  if (!wkState.editId) startRestTimer(restSeconds(exos[ei].rest));
   if (exIsDone(ei, exos)) setTimeout(() => openEx(next, true), 350);
 }
 
@@ -1501,7 +1508,7 @@ function seanceProgress() {
 function bestE1rm(name) {
   const names = [name, ...(PREV_ALIASES[name] || [])];
   let best = 0;
-  (S.workouts || []).forEach(w => (w.exercises || []).forEach(ex => {
+  (S.workouts || []).forEach(w => w.id !== wkState.editId && (w.exercises || []).forEach(ex => {
     if (!names.includes(ex.name)) return;
     const extra = BODYWEIGHT_SLUGS.includes(EXO_MEDIA[name]) ? bodyWeight() : 0;
     (ex.sets || []).forEach(st => { best = Math.max(best, e1rm((parseFloat(st.weight) || 0) + extra, parseInt(st.reps) || 0)); });
@@ -1579,6 +1586,12 @@ function renderRunbar() {
     updateRestUI();
     return;
   }
+  if (wkState.editId) {
+    bar.innerHTML = `
+    <div class="rb-l"><div class="rb-t"><b>Modification</b><small><span id="rb-prog">${seanceProgressLabel()}</span> · <span id="session-total">${fmtVol(wkState.total || 0)}</span> kg</small></div></div>
+    <button class="rb-btn" onclick="askFinishSeance()">Enregistrer</button>`;
+    return;
+  }
   const started = !!wkTimer.startTs || Object.values(wkState.doneSets).some(Boolean);
   bar.innerHTML = `
     <button class="rb-l rb-timer${started && !wkTimer.running ? ' paused' : ''}" id="timer-toggle-btn" onclick="${wkTimer.startTs ? 'toggleWkTimer()' : 'startWkTimer();renderRunbar()'}" aria-label="Chrono de séance : pause ou reprise">
@@ -1586,27 +1599,55 @@ function renderRunbar() {
         <small><span id="rb-prog">${seanceProgressLabel()}</span> · <span id="session-total">${fmtVol(wkState.total || 0)}</span> kg</small></div>
     </button>
     ${started
-      ? `<button class="rb-btn" onclick="saveWorkout()">Terminer</button>`
+      ? `<button class="rb-btn" onclick="askFinishSeance()">Terminer</button>`
       : `<button class="rb-btn" onclick="startWkTimer();renderRunbar()">Démarrer</button>`}`;
 }
 
 function leaveSeance() { saveWkDraft(); navigate('dashboard'); }
 
 let _savingWorkout = false;
-// validatedOnly : n'enregistre que les séries validées (✓). Sinon, s'il reste des séries remplies
-// mais pas validées (souvent recopiées depuis la série 1), on demande si elles ont été faites.
-function saveWorkout(validatedOnly = false) {
+// Séries de la séance en cours : validées, prévues, et remplies mais pas validées (souvent recopiées de la série 1)
+function seanceCounts() {
+  const exos = sessionExos(wkState.muscleGroup, wkState.weekType);
+  const val = (id, f) => f(document.getElementById(id)?.value) || 0;
+  let done = 0, total = 0, filled = 0;
+  exos.forEach((ex, ei) => { for (let si = 0; si < ex.sets; si++) {
+    total++;
+    if (wkState.doneSets[`${ei}-${si}`]) done++;
+    else if (val(`w-${ei}-${si}`, parseFloat) > 0 && val(`r-${ei}-${si}`, parseInt) > 0) filled++;
+  } });
+  return { done, total, filled };
+}
+
+// « Terminer » ne termine jamais sans confirmation explicite tant que la séance n'est pas complète.
+// (Avant : une boîte système où « Annuler » enregistrait quand même la séance.)
+function askFinishSeance() {
+  if (Date.now() - _navGestureAt < 700) return;   // appui parasite juste après un glissé sur la barre d'onglets
+  const c = seanceCounts();
+  if (c.done === c.total) { saveWorkout(true); return; }      // tout est validé : on enregistre directement
+  const pct = Math.round(c.done / Math.max(1, c.total) * 100);
+  const ed = !!wkState.editId;
+  showModal(`
+    <div class="modal-head"><div><div class="modal-title">${ed ? 'Enregistrer les modifications ?' : 'Terminer la séance ?'}</div><div class="modal-sub">${c.done} série${c.done > 1 ? 's' : ''} validée${c.done > 1 ? 's' : ''} sur ${c.total}</div></div><button class="modal-close" onclick="closeModal()" aria-label="Fermer">×</button></div>
+    <div class="forgot-card"><span class="prog wk-prog"><i style="width:${pct}%"></i></span><span>${pct} % de la séance</span></div>
+    <button class="btn btn-primary" onclick="closeModal()">${ed ? 'Continuer à modifier' : 'Continuer la séance'}</button>
+    ${c.done ? `<button class="btn btn-ghost mt-8" onclick="closeModal();saveWorkout(true)">${ed ? 'Enregistrer' : 'Terminer'} avec ${c.done > 1 ? `les ${c.done} séries validées` : 'la série validée'}</button>` : ''}
+    ${c.filled ? `<button class="btn btn-ghost mt-8" onclick="closeModal();saveWorkout(false,true)">${ed ? 'Enregistrer' : 'Terminer'} en comptant aussi ${c.filled > 1 ? `les ${c.filled} séries remplies` : 'la série remplie'}</button>` : ''}
+    ${!c.done && !c.filled ? `<p class="meas-hint" style="margin:12px 0 0">Aucune série validée : il n'y a rien à enregistrer pour l'instant.</p>` : ''}
+  `);
+}
+
+// validatedOnly : n'enregistre que les séries validées (✓) ; keepFilled : compte aussi les séries remplies non validées.
+// Toujours appelée après un choix explicite (askFinishSeance, séance oubliée), jamais directement par « Terminer ».
+function saveWorkout(validatedOnly = false, keepFilled = false) {
   if (_savingWorkout) return;
   const mg   = wkState.muscleGroup;
   const wt   = wkState.weekType;
   const exos = sessionExos(mg, wt);
   const val  = (id, f) => f(document.getElementById(id)?.value) || 0;
-  const filledNotDone = exos.reduce((t, ex, ei) => t + Array.from({ length: ex.sets }, (_, si) =>
-    !wkState.doneSets[`${ei}-${si}`] && val(`w-${ei}-${si}`, parseFloat) > 0 && val(`r-${ei}-${si}`, parseInt) > 0).filter(Boolean).length, 0);
-  let keepUnvalidated = false;
-  if (!validatedOnly && filledNotDone) {
-    keepUnvalidated = confirm(`${filledNotDone} série${filledNotDone > 1 ? 's sont remplies' : ' est remplie'} mais pas validée${filledNotDone > 1 ? 's' : ''} (✓).\n\nOK : ${filledNotDone > 1 ? 'les' : 'la'} compter comme faite${filledNotDone > 1 ? 's' : ''}.\nAnnuler : ne garder que les séries validées.`);
-  }
+  const keepUnvalidated = !validatedOnly && keepFilled;
+  const cnt = seanceCounts();
+  if (!cnt.done && !(keepUnvalidated && cnt.filled)) { showToast('Aucune série validée : rien à enregistrer'); return; }
   _savingWorkout = true;
   setTimeout(() => { _savingWorkout = false; }, 3000);
   // Pour le bilan : couleurs des séries (vs la dernière fois) et records, lus avant de quitter l'écran
@@ -1626,7 +1667,9 @@ function saveWorkout(validatedOnly = false) {
   });
   const lastSame = getLastSession(mg, wt);
   const date = document.getElementById('wk-date')?.value || todayStr();
-  const notes= document.getElementById('wk-notes')?.value||'';
+  const editing = wkState.editId ? S.workouts.find(w => w.id === wkState.editId) : null;
+  const notesEl = document.getElementById('wk-notes');
+  const notes = notesEl ? notesEl.value : (editing?.notes || '');
   const exercises = exos.map((ex,ei)=>({
     name: ex.name, sets: Array.from({length:ex.sets},(_,si)=>{
       const keep = wkState.doneSets[`${ei}-${si}`] || keepUnvalidated;
@@ -1635,13 +1678,20 @@ function saveWorkout(validatedOnly = false) {
     ...(wkState.feel?.[ex.name] ? { feel: wkState.feel[ex.name] } : {})   // pas de champ undefined (Firestore le refuse)
   }));
   const totalVolume = calcSessionVol(exercises);
-  const duration = wkTimer.startTs ? Math.floor((Date.now() - wkTimer.startTs) / 1000) : 0;
+  const duration = editing ? (editing.duration || 0) : wkTimer.startTs ? Math.floor((Date.now() - wkTimer.startTs) / 1000) : 0;
   stopWkTimer();
   stopTimer();
   wkState.openKey = null;
   S.weekType = wt;
-  const newId = uid();
-  S.workouts.push({ id:newId, date, weekKey:getWeekKey(date), weekType:wt, muscleGroup:mg, exercises, totalVolume, notes, duration, endTs: date === todayStr() ? Date.now() : null });
+  let newId;
+  if (editing) {
+    // Séance rouverte : on remplace son contenu, même identifiant (historique, objectifs et bilans restent cohérents)
+    newId = editing.id;
+    Object.assign(editing, { date, weekKey: getWeekKey(date), weekType: wt, muscleGroup: mg, exercises, totalVolume, notes, duration });
+  } else {
+    newId = uid();
+    S.workouts.push({ id:newId, date, weekKey:getWeekKey(date), weekType:wt, muscleGroup:mg, exercises, totalVolume, notes, duration, endTs: date === todayStr() ? Date.now() : null });
+  }
 
   // Détection PRs
   if (!S.prs) S.prs = {};
@@ -1660,13 +1710,13 @@ function saveWorkout(validatedOnly = false) {
 
   save();
   flushPush();          // séance = donnée critique : on pousse au cloud tout de suite, sans attendre les 2 s
-  saveBackup('séance');
+  saveBackup(editing ? 'modification' : 'séance');
   clearWkDraft();
   haptic([40, 30, 80]);
-  wkState.muscleGroup = null; wkState.override = null; wkState.feel = {};
+  wkState.muscleGroup = null; wkState.override = null; wkState.feel = {}; wkState.editId = null;
   navigate('dashboard');
   const doneSets = exercises.reduce((t, e) => t + e.sets.filter(x => x.weight > 0 && x.reps > 0).length, 0);
-  showSessionSummary({ id: newId, mg, wt, date, totalVolume, duration, doneSets, totalSets: exos.reduce((t, e) => t + e.sets, 0),
+  showSessionSummary({ id: newId, edited: !!editing, mg, wt, date, totalVolume, duration, doneSets, totalSets: exos.reduce((t, e) => t + e.sets, 0),
     lastVolume: lastSame?.totalVolume || 0, ...summary });
 }
 
@@ -1680,7 +1730,7 @@ function showSessionSummary(r) {
   showModal(`
     <div class="sum-head">
       <span class="sum-check" aria-hidden="true">${ICON_CHECK}</span>
-      <div><div class="modal-title">Séance enregistrée</div><div class="modal-sub">${sessionTitle(r.mg, r.wt)} · ${WORKOUT_PLAN[r.mg].focus?.[r.wt] || ''} · ${formatDate(r.date)}</div></div>
+      <div><div class="modal-title">${r.edited ? 'Séance mise à jour' : 'Séance enregistrée'}</div><div class="modal-sub">${sessionTitle(r.mg, r.wt)} · ${WORKOUT_PLAN[r.mg].focus?.[r.wt] || ''} · ${formatDate(r.date)}</div></div>
     </div>
     <div class="sum-tiles">
       <div><small>Volume</small><b>${(r.totalVolume / 1000).toFixed(1).replace('.', ',')} <em>t</em></b>${volDelta === null ? '<span class="dpill">1re fois</span>' : deltaPill(volDelta)}</div>
@@ -1707,7 +1757,7 @@ function showSessionSummary(r) {
       <div class="sum-next">${weekN >= 6 ? 'Semaine bouclée, bravo !' : `Prochaine séance : <b>${sessionTitle(ng, nv)}</b>`}</div>
     </div>
     <button class="btn btn-primary" onclick="closeModal()">Fermer</button>
-    ${r.id ? `<button class="btn btn-ghost sum-edit" onclick="editWorkout('${r.id}')">${r.doneSets < r.totalSets ? 'Compléter la séance' : 'Modifier la séance'}</button>` : ''}
+    ${r.id ? `<button class="btn btn-ghost sum-edit" onclick="reopenWorkout('${r.id}')">${r.doneSets < r.totalSets ? 'Compléter la séance' : 'Modifier la séance'}</button>` : ''}
   `);
 }
 
@@ -1772,8 +1822,8 @@ function checkForgottenOnOpen() {
       <span class="prog wk-prog"><i style="width:${d.pct}%"></i></span>
       <span>${d.done} séries sur ${d.total} · ${d.pct} %</span>
     </div>
-    <button class="btn btn-primary" onclick="finishDraftSession()">Enregistrer la séance</button>
-    <button class="btn btn-ghost" style="margin-top:8px" onclick="closeModal();startSeance()">Reprendre</button>
+    <button class="btn btn-primary" onclick="closeModal();startSeance()">Reprendre la séance</button>
+    <button class="btn btn-ghost" style="margin-top:8px" onclick="finishDraftSession()">Enregistrer telle quelle</button>
     <button class="btn btn-danger" style="margin-top:8px" onclick="discardDraftSession()">Supprimer</button>
   `);
 }
@@ -1791,6 +1841,15 @@ function discardDraftSession() { askCancelSeance(draftInfo()); }
 
 // Annuler une séance en cours : fenêtre de confirmation (rien n'est effacé sans le 2e appui)
 function askCancelSeance(info) {
+  if (wkState.editId && !info) {
+    showModal(`
+      <div class="modal-head"><div><div class="modal-title">Abandonner les modifications ?</div></div><button class="modal-close" onclick="closeModal()" aria-label="Fermer">×</button></div>
+      <p class="cancel-warn">La séance garde la version enregistrée avant cette modification.</p>
+      <button class="btn btn-danger" onclick="confirmCancelSeance()">Abandonner les modifications</button>
+      <button class="btn btn-primary" style="margin-top:8px" onclick="closeModal()">Continuer à modifier</button>
+    `);
+    return;
+  }
   const d = info || (() => {
     const p = seanceProgress();
     return { mg: wkState.muscleGroup, wt: wkState.weekType, done: p.done, total: p.total, pct: p.pct, startTs: wkTimer.startTs };
@@ -1809,11 +1868,12 @@ function askCancelSeance(info) {
   `);
 }
 function confirmCancelSeance() {
+  const wasEdit = !!wkState.editId;
   clearWkDraft(); stopWkTimer(); stopTimer();
-  wkState.muscleGroup = null; wkState.openKey = null; wkState.doneSets = {}; wkState.override = null; wkState.feel = {};
+  wkState.muscleGroup = null; wkState.openKey = null; wkState.doneSets = {}; wkState.override = null; wkState.feel = {}; wkState.editId = null;
   closeModal(); navigate('dashboard');
   haptic([20, 40, 20]);
-  showToast('Séance annulée');
+  showToast(wasEdit ? 'Modifications abandonnées' : 'Séance annulée');
 }
 
 // ============================================================
@@ -3299,12 +3359,44 @@ function openSessionDetail(id) {
       </div>`;
     }).join('')}
     ${s.notes?`<div class="t3 mt-12" style="font-size:12px;padding:10px;background:var(--surface2);border-radius:var(--r-xs);border:1px solid var(--border)">${s.notes}</div>`:''}
-    <button class="btn btn-primary mt-12" onclick="editWorkout('${id}')">Modifier la séance</button>
+    <button class="btn btn-primary mt-12" onclick="reopenWorkout('${id}')">Modifier la séance</button>
     <button class="btn btn-danger btn-sm mt-12" onclick="deleteWorkout('${id}')">Supprimer cette séance</button>
   `);
 }
 
-// ── Modifier une séance enregistrée (séries oubliées, mauvaise charge, date)
+// ── Modifier une séance enregistrée : on la rouvre dans l'écran de séance (même interface),
+// chaque série déjà faite est validée, les autres sont à compléter ; « Enregistrer » remplace l'ancienne version.
+function reopenWorkout(id) {
+  const w = S.workouts.find(x => x.id === id); if (!w) return;
+  if (!WORKOUT_PLAN[w.muscleGroup]?.[w.weekType]) { editWorkout(id); return; }   // ancien programme : éditeur simple
+  const cur = startedDraft();
+  if (cur && cur.editId !== id) {
+    if (!confirm(`Ta séance ${sessionTitle(cur.mg, cur.wt)} est commencée. La mettre de côté pour modifier celle-ci ? (récupérable dans Profil › Sauvegardes)`)) return;
+    stashDraft();
+  }
+  if (!(cur && cur.editId === id)) {
+    const override = w.exercises.map(ex => {
+      const p = exoByName(ex.name) || exoByName(canonExo(ex.name));
+      return { ...(p || { img: EXO_MEDIA[ex.name], reps: '8-12', rest: '90 s' }), name: ex.name, sets: Math.max(1, (ex.sets || []).length) };
+    });
+    const inputs = {}, done = [], feel = {};
+    w.exercises.forEach((ex, ei) => {
+      (ex.sets || []).forEach((st, si) => {
+        const ok = st.weight > 0 && st.reps > 0;
+        inputs[`${ei}-${si}`] = { w: ok ? String(st.weight) : '', r: ok ? String(st.reps) : '' };
+        if (ok) done.push(`${ei}-${si}`);
+      });
+      if (ex.feel) feel[ex.name] = ex.feel;
+    });
+    localStorage.setItem(WK_DRAFT_KEY, JSON.stringify({ mg: w.muscleGroup, wt: w.weekType, date: w.date, notes: w.notes || '',
+      inputs, done, override, feel, editId: id, startTs: null, _ts: Date.now() }));
+  }
+  closeModal(); stopTimer(); stopWkTimer();
+  seanceMode = 'muscu'; wkState.muscleGroup = w.muscleGroup; wkState.openKey = null;
+  navigate('workout');
+}
+
+// Éditeur simple, gardé pour les séances des anciens programmes (sans séance correspondante aujourd'hui)
 function editWorkout(id) {
   const s = S.workouts.find(w => w.id === id); if (!s) return;
   const v = x => (parseFloat(x) > 0 ? String(x) : '');
