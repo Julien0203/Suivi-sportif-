@@ -2262,15 +2262,33 @@ const DAY_PLAN = [
     calories: 700, protein: 50, carbs: 55, fat: 25 }
 ];
 
-// Liste de courses hebdo (cochable, réinitialisée chaque semaine).
+// Liste de courses hebdo (cochable, réinitialisée chaque semaine) — prise de masse propre :
+// peu de sucre ajouté, gras mesuré (demande de Julien, décembre 2026). Affichée dans Corps › Courses.
 const SHOPPING_LIST = [
-  { cat: 'Protéines',        items: ['Poulet', 'Bœuf maigre', 'Poisson blanc', 'Saumon', 'Œufs', 'Whey', 'Skyr / fromage blanc', 'Thon'] },
-  { cat: 'Glucides',         items: ["Flocons d'avoine", 'Riz', 'Pâtes', 'Patate douce', 'Pain complet'] },
-  { cat: 'Légumes & fruits', items: ['Brocoli', 'Épinards', 'Courgette', 'Haricots verts', 'Salade', 'Tomates', 'Banane', 'Fruits rouges'] },
-  { cat: 'Graisses',         items: ['Huile olive', 'Avocat', 'Amandes', 'Beurre de cacahuète'] },
-  { cat: 'Divers',           items: ['Café / thé', 'Épices', 'Sel / poivre'] }
+  { cat: 'Protéines maigres', note: '130 à 150 g de protéines par jour', items: [
+    'Blancs de poulet ou de dinde', 'Steak haché 5 %', 'Poisson blanc (cabillaud, colin)', 'Thon au naturel',
+    'Œufs', 'Skyr ou fromage blanc 0 %', 'Lait demi-écrémé'] },
+  { cat: 'Glucides', note: 'Le carburant de la prise de masse', items: [
+    "Flocons d'avoine", 'Riz basmati', 'Pâtes', 'Pommes de terre ou patates douces', 'Pain complet',
+    'Lentilles ou pois chiches'] },
+  { cat: 'Légumes faciles', note: 'Sans épluchage, à mélanger aux pâtes ou au riz', items: [
+    'Poêlées de légumes surgelées (nature)', 'Haricots verts surgelés', 'Brocoli surgelé',
+    'Coulis de tomate sans sucre ajouté', 'Soupe de légumes peu salée'] },
+  { cat: 'Fruits', note: '2 par jour minimum', items: [
+    'Bananes', 'Pommes', 'Clémentines ou oranges', 'Fruits rouges surgelés'] },
+  { cat: 'Bons gras, mesurés', note: '60 à 70 g de lipides par jour', items: [
+    "Huile d'olive (1 c. à soupe par repas)", 'Amandes ou noix (20 g par jour)',
+    'Beurre de cacahuète 100 % cacahuète', 'Parmesan (15 g par repas)', 'Saumon ou sardines (1 à 2 fois par semaine)'] },
+  { cat: 'Du goût sans gras ni sucre', items: [
+    'Épices (paprika, curry, cumin)', 'Herbes de Provence', 'Ail, oignon, citron', 'Moutarde', 'Sauce soja réduite en sel'] }
 ];
-const SHOPPING_AVOID = ['Sodas & jus sucrés', 'Alcool', 'Fritures', 'Sucreries industrielles'];
+const SHOPPING_AVOID = ['Sodas, jus et sirops', 'Biscuits, viennoiseries, céréales sucrées', 'Plats préparés et charcuterie',
+  'Sauces industrielles (mayo, ketchup)', 'Fritures', 'Beurre à volonté', 'Emmental : 30 g par jour maximum'];
+const SHOPPING_TIPS = [
+  'En rayon, regarde l\'étiquette : sucres sous 5 g pour 100 g (yaourts, céréales, sauces).',
+  'Viande hachée : 5 % de matières grasses, pas 15 % ni 20 %.',
+  'Le surgelé nature vaut le frais, sans perte ni épluchage.'
+];
 
 let nutriTab    = 'today';
 let nutriDate   = todayStr();
@@ -5084,13 +5102,77 @@ function setProgressTab(tab) {
   document.getElementById('app').scrollTop = 0;
 }
 
-// Corps : pour l'instant le suivi du poids (déplacé depuis Nutrition). Mesures et photos arrivent à l'étape 3.
+// Corps : suivi (poids + mensurations) et liste de courses
+let bodyTab = 'suivi';   // 'suivi' | 'courses'
+
 function renderBody() {
+  const head = viewHead('Corps') + chipRow([['suivi', 'Suivi'], ['courses', 'Courses']], bodyTab, 'setBodyTab');
+  if (bodyTab === 'courses') {
+    destroyNutriCharts();
+    document.getElementById('app').innerHTML = head + shoppingSection() + '<div class="spacer"></div>';
+    return;
+  }
   // Mensurations : avant l'historique des pesées s'il existe, sinon à la suite
   let html = _nutriWeight();
   html = html.includes('<!--MESURES-->') ? html.replace('<!--MESURES-->', measuresSection()) : html + measuresSection();
-  document.getElementById('app').innerHTML = viewHead('Corps') + html + '<div class="spacer"></div>';
+  document.getElementById('app').innerHTML = head + html + '<div class="spacer"></div>';
   requestAnimationFrame(buildNutriCharts);
+}
+
+function setBodyTab(tab) {
+  if (tab === bodyTab) return;
+  bodyTab = tab;
+  renderBody();
+  document.getElementById('app').scrollTop = 0;
+}
+
+// Liste de courses : catégories cochables, remises à zéro chaque lundi (ensureShopping)
+function shoppingSection() {
+  ensureShopping();
+  const checked = S.shopping.checked || {};
+  const total = SHOPPING_LIST.reduce((n, g) => n + g.items.length, 0);
+  const done  = SHOPPING_LIST.reduce((n, g) => n + g.items.filter(it => checked[it]).length, 0);
+  const groups = SHOPPING_LIST.map(g => `
+    <div class="card shop-card">
+      <div class="shop-head"><h3 class="shop-title">${g.cat}</h3>${g.note ? `<span class="shop-note">${g.note}</span>` : ''}</div>
+      ${g.items.map(it => {
+        const on = !!checked[it];
+        return `<button class="shop-item${on ? ' on' : ''}" data-item="${escAttr(it)}" aria-pressed="${on}" onclick="toggleShopRow(this)">
+          <span class="shop-box">${on ? ICON_CHECK : ''}</span><span class="shop-name">${it}</span>
+        </button>`;
+      }).join('')}
+    </div>`).join('');
+  return `
+    <div class="sec-row"><h2>Liste de la semaine</h2><span class="sec-note" id="shop-count">${done} / ${total}</span></div>
+    <p class="shop-intro">Prise de masse propre : peu de sucre ajouté, gras mesuré. Coche ce qui est dans le panier, tout repart à zéro le lundi.</p>
+    ${groups}
+    <div class="card shop-card">
+      <div class="shop-head"><h3 class="shop-title">À laisser en rayon</h3></div>
+      <ul class="shop-avoid-list">${SHOPPING_AVOID.map(a => `<li>${a}</li>`).join('')}</ul>
+    </div>
+    <div class="card shop-card">
+      <div class="shop-head"><h3 class="shop-title">Au magasin</h3></div>
+      <ul class="shop-avoid-list shop-tips">${SHOPPING_TIPS.map(a => `<li>${a}</li>`).join('')}</ul>
+    </div>
+    <button class="btn btn-ghost meas-btn" onclick="resetShopping()">Tout décocher</button>`;
+}
+
+function escAttr(s) { return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;'); }
+
+// Coche sans re-rendre la page (garde la position de défilement)
+function toggleShopRow(el) {
+  ensureShopping();
+  const it = el.dataset.item;
+  const on = !S.shopping.checked[it];
+  if (on) S.shopping.checked[it] = true; else delete S.shopping.checked[it];
+  save();
+  haptic([4]);
+  el.classList.toggle('on', on);
+  el.setAttribute('aria-pressed', on);
+  el.querySelector('.shop-box').innerHTML = on ? ICON_CHECK : '';
+  const total = SHOPPING_LIST.reduce((n, g) => n + g.items.length, 0);
+  const done  = SHOPPING_LIST.reduce((n, g) => n + g.items.filter(x => S.shopping.checked[x]).length, 0);
+  const c = document.getElementById('shop-count'); if (c) c.textContent = `${done} / ${total}`;
 }
 
 // L'app peut rester ouverte en arrière-plan d'un jour à l'autre (PWA iOS) :
