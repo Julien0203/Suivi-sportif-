@@ -30,7 +30,9 @@ const WORKOUT_PLAN = {
       { name: 'Écarté alterné poulies basses', img: 'ecarte-poulie-basse', sets: 3, reps: '12-15', rest: '60-90 s' },
       { name: 'Barre au front', img: 'barre-front', sets: 3, reps: '8-12', rest: '90 s' },
       { name: 'Extension triceps nuque poulie à un bras', img: 'tri-nuque-uni', sets: 2, reps: '12-15', rest: '60 s' },
-      { name: 'Relevé de jambes chaise romaine', img: 'releve-chaise', sets: 3, reps: '10-15', rest: '60-90 s' }
+      { name: 'Relevé de genoux suspendu', img: 'releve-genoux', sets: 2, reps: '10-15', rest: '60 s' },
+      { name: 'Crunch poulie haute', img: 'crunch-poulie', sets: 2, reps: '10-15', rest: '60 s' },
+      { name: 'Russian twist haltère', img: 'russian-twist', sets: 2, reps: '16-24', rest: '60 s' }
     ],
     B1: [
       { name: 'Développé couché haltères', img: 'dc-halteres', sets: 4, reps: '6-10', rest: '2-3 min' },
@@ -48,7 +50,9 @@ const WORKOUT_PLAN = {
       { name: 'Élévations latérales buste incliné', img: 'lat-incline', sets: 3, reps: '12-15', rest: '60-90 s' },
       { name: 'Développé couché prise serrée Smith', img: 'tri-dc-serre', sets: 3, reps: '10-12', rest: '90 s' },
       { name: 'Extension triceps horizontale poulie', img: 'tri-horizontal', sets: 2, reps: '10-12', rest: '60 s' },
-      { name: 'Relevé de genoux en rotation', img: 'releve-genoux-rot', sets: 3, reps: '10-16', rest: '60-90 s' }
+      { name: 'Relevé de genoux en rotation', img: 'releve-genoux-rot', sets: 2, reps: '10-16', rest: '60 s' },
+      { name: 'Crunch machine', img: 'crunch-machine', sets: 2, reps: '10-15', rest: '60 s' },
+      { name: 'Sit-up rotation haltère', img: 'situp-rotation', sets: 2, reps: '10-16', rest: '60 s' }
     ]
   },
   pull: {
@@ -61,7 +65,9 @@ const WORKOUT_PLAN = {
       { name: 'Oiseau à la poulie', img: 'oiseau-poulie', sets: 3, reps: '12-15', rest: '60-90 s' },
       { name: 'Curl barre', img: 'curl-barre', sets: 3, reps: '8-12', rest: '60-90 s' },
       { name: 'Curl marteau haltères', img: 'curl-marteau', sets: 3, reps: '10-12', rest: '60-90 s' },
-      { name: 'Crunch machine', img: 'crunch-machine', sets: 3, reps: '10-15', rest: '60-90 s' }
+      { name: 'Relevé de jambes chaise romaine', img: 'releve-chaise', sets: 2, reps: '10-15', rest: '60 s' },
+      { name: 'Crunch machine', img: 'crunch-machine', sets: 2, reps: '10-15', rest: '60 s' },
+      { name: 'Rotation du buste à la poulie', img: 'rotation-poulie', sets: 2, reps: '10-15', rest: '60 s' }
     ],
     A2: [
       { name: 'Tirage vertical prise serrée', img: 'tv-serre', sets: 4, reps: '8-12', rest: '2 min' },
@@ -78,7 +84,9 @@ const WORKOUT_PLAN = {
       { name: 'Élévation en Y à la poulie', img: 'y-raise', sets: 3, reps: '12-15', rest: '60 s' },
       { name: 'Curl haltères alterné', img: 'curl-alterne', sets: 3, reps: '8-12', rest: '60-90 s' },
       { name: 'Curl poulie basse', img: 'curl-poulie', sets: 2, reps: '12-15', rest: '60 s' },
-      { name: 'Crunch poulie haute', img: 'crunch-poulie', sets: 4, reps: '10-15', rest: '60-90 s' }
+      { name: 'Relevé de jambes chaise romaine', img: 'releve-chaise', sets: 2, reps: '10-15', rest: '60 s' },
+      { name: 'Crunch poulie haute', img: 'crunch-poulie', sets: 2, reps: '10-15', rest: '60 s' },
+      { name: 'Moulin haltère', img: 'moulin-haltere', sets: 2, reps: '10-12', rest: '60 s' }
     ],
     B2: [
       { name: 'Tirage vertical prise inversée', img: 'tv-inverse', sets: 4, reps: '6-10', rest: '2 min' },
@@ -107,7 +115,9 @@ const WORKOUT_PLAN = {
       { name: 'Leg extension', img: 'leg-extension', sets: 3, reps: '12-15', rest: '60-90 s' },
       { name: 'Extension lombaire banc 45°', img: 'ext-lombaire', sets: 3, reps: '12-15', rest: '60-90 s' },
       { name: 'Mollets presse assis', img: 'mollets-assis-presse', sets: 4, reps: '12-20', rest: '60 s' },
-      { name: 'Sit-up décliné', img: 'situp-leste', sets: 4, reps: '8-12', rest: '60-90 s' }
+      { name: 'Genoux alternés suspendu', img: 'genoux-alternes', sets: 2, reps: '16-24', rest: '60 s' },
+      { name: 'Sit-up décliné', img: 'situp-leste', sets: 2, reps: '8-12', rest: '60 s' },
+      { name: 'Flexion latérale poulie', img: 'flexion-laterale', sets: 2, reps: '10-15', rest: '60 s' }
     ],
     B1: [
       { name: 'Squat Smith machine', img: 'squat-smith', sets: 4, reps: '6-10', rest: '2-3 min' },
@@ -124,7 +134,9 @@ const WORKOUT_PLAN = {
       { name: 'Leg extension', img: 'leg-extension', sets: 3, reps: '12-15', rest: '60-90 s' },
       { name: 'Extension de hanche machine', img: 'ext-hanche', sets: 3, reps: '12-15', rest: '60-90 s' },
       { name: 'Mollets assis barre', img: 'mollets-assis-barre', sets: 4, reps: '12-20', rest: '60 s' },
-      { name: 'Flexion latérale poulie', img: 'flexion-laterale', sets: 3, reps: '10-15', rest: '60 s' }
+      { name: 'Relevé de jambes alterné suspendu', img: 'releve-alterne', sets: 2, reps: '12-20', rest: '60 s' },
+      { name: 'Sit-up développé haltères', img: 'situp-developpe', sets: 2, reps: '8-12', rest: '60 s' },
+      { name: 'Flexion latérale poulie', img: 'flexion-laterale', sets: 2, reps: '10-15', rest: '60 s' }
     ]
   }
 };
@@ -149,14 +161,6 @@ const EXTRA_EXOS = {
   ],
   pull: [],
   legs: [
-    { name: 'Relevé de genoux suspendu', img: 'releve-genoux', sets: 3, reps: '10-15', rest: '60-90 s' },
-    { name: 'Genoux alternés suspendu', img: 'genoux-alternes', sets: 3, reps: '16-24', rest: '60 s' },
-    { name: 'Relevé de jambes alterné suspendu', img: 'releve-alterne', sets: 3, reps: '12-20', rest: '60 s' },
-    { name: 'Rotation du buste à la poulie', img: 'rotation-poulie', sets: 3, reps: '10-15', rest: '60 s' },
-    { name: 'Russian twist haltère', img: 'russian-twist', sets: 3, reps: '16-24', rest: '60 s' },
-    { name: 'Sit-up rotation haltère', img: 'situp-rotation', sets: 3, reps: '10-16', rest: '60 s' },
-    { name: 'Sit-up développé haltères', img: 'situp-developpe', sets: 3, reps: '8-12', rest: '60-90 s' },
-    { name: 'Moulin haltère', img: 'moulin-haltere', sets: 3, reps: '10-12', rest: '60 s' },
     { name: 'Crunch au sol', img: 'crunch-sol', sets: 3, reps: '15-20', rest: '60 s' },
     { name: 'Essuie-glaces à la barre', img: 'essuie-glaces', sets: 3, reps: '6-12', rest: '90 s' },
     { name: 'Levée front lever', img: 'front-lever', sets: 3, reps: '4-8', rest: '2 min' }
@@ -3275,7 +3279,7 @@ function renderHistory() {
     groups[k].items.push(item);
   });
 
-  document.getElementById('app').innerHTML = progressHead('Mes séances') + `
+  document.getElementById('app').innerHTML = progressHead() + `
 
     ${Object.keys(groups).length===0
       ? `<div class="empty"><div class="empty-icon">—</div><h3>Aucune session</h3><p>Commence à logger tes entraînements.</p></div>`
@@ -3535,12 +3539,237 @@ function deleteWorkout(id) { if(!confirm('Supprimer ?')) return; S.workouts=S.wo
 function deleteRun(id)     { if(!confirm('Supprimer ?')) return; S.runs=S.runs.filter(r=>r.id!==id); save(); closeModal(); renderHistory(); }
 
 // ============================================================
-// 8. GRAPHIQUES : état partagé
+// 8. BILAN (Progrès · Bilan, ex-Stats)
 // ============================================================
 
 let charts = {};
+let period = 'week';   // Bilan : 'week' (bilan hebdo), 4 (1 mois), 13 (3 mois) ou 26 (6 mois) semaines
 let recapWk = null;    // semaine affichée dans le bilan hebdo (null = dernière semaine bouclée, ou celle-ci le dimanche)
+
+// Séances possibles sur la période : 6 par semaine pleine ; semaine en cours = jours écoulés hors dimanche
+function plannedSessions(weeks) {
+  const dow = new Date().getDay();                    // 0 = dimanche
+  const thisWeek = dow === 0 ? 6 : Math.min(6, dow);
+  return 6 * (weeks - 1) + thisWeek;
+}
+
+// Progression par exercice sur la période + records + stagnation (sur tout l'historique)
+function bilanExercises(from, hist = exoHistory()) {
+  const recent6w = lastWeekKeys(6)[0];
+  const rows = [], records = [], stalled = [];
+  Object.entries(hist).forEach(([n, h]) => {
+    const pts = h.filter(x => x.top);
+    if (!pts.length) return;
+    // Records : séance qui bat tout ce qui précède (pas la toute première fois)
+    let best = 0;
+    pts.forEach((x, i) => {
+      if (i > 0 && x.load > best + 0.01 && x.weekKey >= from) records.push({ n, date: x.date, load: x.load, gain: x.load - best, top: x.top });
+      best = Math.max(best, x.load);
+    });
+    const inP = pts.filter(x => x.weekKey >= from);
+    if (inP.length >= 2) {
+      const first = inP[0].load, last = inP[inP.length - 1].load;
+      rows.push({ n, first, last, gainKg: last - first, pct: first ? (last - first) / first * 100 : last ? 100 : 0,   // du poids du corps au lest = hausse
+                  series: inP.map(x => x.load), date: inP[inP.length - 1].date,
+                  firstTop: inP[0].top, lastTop: inP[inP.length - 1].top });
+    }
+    // Stagnation : exercice toujours pratiqué, 4 dernières séances sans dépasser la charge d'avant
+    // (rester 2-3 séances à la même charge est normal : on gagne d'abord des reps)
+    if (pts.length >= 5 && pts[pts.length - 1].weekKey >= recent6w) {
+      const prior = pts.slice(0, -4), bestPt = prior.reduce((a, x) => x.load > a.load ? x : a, prior[0]);
+      const before = bestPt.load;
+      const last3 = pts.slice(-4);
+      if (Math.max(...last3.map(x => x.load)) <= before + 0.01) stalled.push({ n, best: before, bestTop: bestPt.top, last: last3[3].load, since: last3[0].date });
+    }
+  });
+  records.sort((a, b) => b.date.localeCompare(a.date));
+  // Ressenti « dur » les 2 dernières fois sur un exercice encore pratiqué
+  const feels = {};
+  [...S.workouts].sort((a, b) => a.date.localeCompare(b.date)).forEach(w => (w.exercises || []).forEach(e => {
+    if (!(e.sets || []).some(x => (x.reps || 0) > 0)) return;
+    (feels[canonExo(e.name)] = feels[canonExo(e.name)] || []).push({ feel: e.feel || '', weekKey: w.weekKey || getWeekKey(w.date) });
+  }));
+  const failing = Object.entries(feels).filter(([, f]) => f.length >= 2 && f.slice(-2).every(x => x.feel === 'fail') && f[f.length - 1].weekKey >= recent6w).map(([n]) => n);
+  return { rows, records, stalled, failing };
+}
+
 function hmFmt(sec) { const m = Math.round(sec / 60), h = Math.floor(m / 60); return h ? `${h} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; }
+function bilanVerdict(forcePct, reg, n) {
+  if (!n) return { h: 'Pas encore de séance', s: 'Ton bilan se remplira dès ta première séance enregistrée.' };
+  const force = forcePct === null ? null : forcePct >= 2 ? 'up' : forcePct <= -2 ? 'down' : 'flat';
+  const h = force === 'up'   ? `Tu progresses : +${Math.round(forcePct)} % de charge.`
+          : force === 'down' ? `Tes charges reculent de ${Math.abs(Math.round(forcePct))} %.`
+          : force === 'flat' ? 'Tes charges sont stables.'
+          : 'Continue, ta progression arrive.';
+  const s = reg >= 85 ? 'Régularité excellente, continue comme ça.'
+          : reg >= 65 ? 'Bonne régularité, quelques séances manquées.'
+          : 'Plusieurs séances manquées : la régularité fait la progression.';
+  return { h, s: force === null ? 'Il faut au moins deux séances par exercice pour mesurer la progression. ' + s : s };
+}
+
+function renderStats() {
+  if (period === 'week') { renderWeekBilan(); return; }
+  const weeks = lastWeekKeys(period), from = weeks[0];
+  const prevFrom = lastWeekKeys(period * 2)[0];
+  const ws = S.workouts.filter(w => MUSCLE_KEYS.includes(w.muscleGroup));
+  const inP = ws.filter(w => (w.weekKey || getWeekKey(w.date)) >= from);
+  const prevP = ws.filter(w => { const k = w.weekKey || getWeekKey(w.date); return k >= prevFrom && k < from; });
+  const hist = exoHistory();
+  const ex = bilanExercises(from, hist);
+
+  // Force : médiane des progressions par exercice (robuste aux exercices peu faits)
+  const pcts = ex.rows.map(r => r.pct).sort((a, b) => a - b);
+  const forcePct = pcts.length ? pcts[Math.floor(pcts.length / 2)] : null;
+  const planned = plannedSessions(period);
+  const reg = Math.min(100, Math.round(inP.length / Math.max(1, planned) * 100));
+  const v = bilanVerdict(forcePct, reg, inP.length);
+
+  // Régularité : séances par semaine
+  const perWeek = weeks.map(k => ({ k, n: ws.filter(w => (w.weekKey || getWeekKey(w.date)) === k).length }));
+  const fullWeeks = perWeek.filter(p => p.n >= 6).length;
+  let streak = 0;
+  for (let i = perWeek.length - 1; i >= 0; i--) {
+    if (perWeek[i].n >= 6) streak++;
+    else if (i === perWeek.length - 1) continue;   // semaine en cours pas finie : ne casse pas la série
+    else break;
+  }
+
+  // Volume
+  const vol = list => list.reduce((t, w) => t + (w.totalVolume || 0), 0);
+  const volP = vol(inP), volPrev = vol(prevP);
+  const setsDone = inP.reduce((t, w) => t + (w.exercises || []).reduce((s, e) => s + (e.sets || []).filter(x => (x.reps || 0) > 0).length, 0), 0);
+  const durs = inP.filter(w => w.duration > 0).map(w => w.duration);
+  const totalH = durs.reduce((t, d) => t + d, 0) / 3600;
+
+  const up = ex.rows.filter(r => r.gainKg > 0.4).sort((a, b) => b.pct - a.pct).slice(0, 5);
+  const down = ex.rows.filter(r => r.gainKg < -0.4).sort((a, b) => a.pct - b.pct);
+  const watch = [...down.map(r => ({ n: r.n, why: `${topFmt(r.firstTop)} → ${topFmt(r.lastTop)}`, tag: 'En baisse' })),
+                 ...ex.failing.filter(n => !down.some(d => d.n === n)).map(n => ({ n, why: 'Dur les 2 dernières séances · baisse un peu la charge', tag: 'Dur ×2' })),
+                 ...ex.stalled.filter(s => !down.some(d => d.n === s.n) && !ex.failing.includes(s.n)).map(s => ({ n: s.n, why: `Même charge depuis le ${formatDate(s.since)} · max ${topFmt(s.bestTop)}`, tag: 'Stagne' }))].slice(0, 5);
+  const perLbl = { 4: 'ce mois-ci', 13: 'en 3 mois', 26: 'en 6 mois' }[period];
+  const goMuscle = n => { const m = exoMuscle(n); return m ? `evoMuscle='${m}';setProgressTab('evolution')` : ''; };
+  const exRow = (r, right, sub) => `
+        <button class="evo-ex bl-ex" onclick="${goMuscle(r.n)}">
+          ${exoThumbHTML(r.n)}
+          <span class="evo-ex-b"><span class="evo-ex-n">${r.n}</span><span class="evo-ex-s">${sub}</span></span>
+          ${right}
+        </button>`;
+
+  document.getElementById('app').innerHTML = progressHead() + `
+    <div class="bl-seg" role="group" aria-label="Période">
+      ${bilanSegButtons()}
+    </div>
+
+    <section class="card card-dark bl-hero">
+      <div class="bl-hero-k">Ton bilan ${perLbl}</div>
+      <h2 class="bl-hero-h">${v.h}</h2>
+      <p class="bl-hero-s">${v.s}</p>
+      <div class="bl-hero-tiles">
+        <div><small>Séances</small><b>${inP.length}<em>/${planned}</em></b><span>${reg} % de régularité</span></div>
+        <div><small>Charge</small><b>${forcePct === null ? '—' : `${forcePct > 0 ? '+' : forcePct < 0 ? '−' : ''}${Math.abs(Math.round(forcePct))}<em>%</em>`}</b><span>médiane de tes exercices</span></div>
+        <div><small>Records</small><b>${ex.records.length}</b><span>sur ${new Set(ex.records.map(r => r.n)).size} exercice${new Set(ex.records.map(r => r.n)).size > 1 ? 's' : ''}</span></div>
+      </div>
+    </section>
+
+    <div class="sec-row"><h2>Régularité</h2><span class="sec-note">séances par semaine</span></div>
+    <div class="card bl-reg">
+      <div class="bl-weeks" style="--n:${period}">
+        ${perWeek.map((p, i) => `<span class="bl-wk${p.n >= 6 ? ' full' : ''}${i === perWeek.length - 1 ? ' cur' : ''}" title="Semaine du ${formatDate(p.k)} : ${p.n}/6"><i style="height:${Math.max(4, Math.min(6, p.n) / 6 * 100)}%"></i></span>`).join('')}
+      </div>
+      <div class="bl-weeks-x"><span>${formatDate(from)}</span><span>Cette semaine</span></div>
+      <div class="bl-facts">
+        <div><b>${fullWeeks}</b><span>semaine${fullWeeks > 1 ? 's' : ''} complète${fullWeeks > 1 ? 's' : ''} (6/6) sur ${period}</span></div>
+        <div><b>${(inP.length / period).toFixed(1).replace('.', ',')}</b><span>séances par semaine en moyenne</span></div>
+        ${streak > 1 ? `<div><b>${streak}</b><span>semaines complètes d'affilée</span></div>` : ''}
+      </div>
+    </div>
+
+    <div class="sec-row"><h2>Ce qui progresse</h2><span class="sec-note">charge max · début → fin</span></div>
+    <div class="card evo-list">
+      ${up.length ? up.map(r => exRow(r, `<span class="bl-ex-r">${sparkline(r.series, 56, 22)}${deltaPill(kgDelta(r.gainKg), 'kg')}</span>`, `${topFmt(r.firstTop)} → ${topFmt(r.lastTop)}`)).join('')
+        : `<p class="bl-empty">Rien encore : il faut au moins deux séances d'un même exercice sur la période.</p>`}
+    </div>
+
+    ${watch.length ? `
+    <div class="sec-row"><h2>À surveiller</h2><span class="sec-note">change de plage de reps ou de variante</span></div>
+    <div class="card evo-list">
+      ${watch.map(w => exRow(w, `<span class="dpill ${w.tag !== 'Stagne' ? 'down' : ''}">${w.tag}</span>`, w.why)).join('')}
+    </div>` : ''}
+
+    ${ex.records.length ? `
+    <div class="sec-row"><h2>Derniers records</h2><span class="sec-note">${ex.records.length} ${perLbl}</span></div>
+    <div class="card evo-list">
+      ${ex.records.slice(0, 5).map(r => exRow(r, `<span class="bl-rec"><b>${topFmt(r.top)}</b><small>+${String(kgDelta(r.gain)).replace('.', ',')} kg</small></span>`, `🏆 ${formatDate(r.date)}`)).join('')}
+    </div>` : ''}
+
+    <div class="sec-row"><h2>Volume soulevé</h2><span class="sec-note">tonnes par semaine</span></div>
+    <div class="card bl-vol">
+      <div class="bl-vol-head">
+        <div><b>${(volP >= 100000 ? Math.round(volP / 1000).toLocaleString('fr-FR') : (volP / 1000).toFixed(1).replace('.', ','))} <small>t</small></b><span>${perLbl} · ${deltaPill(pctDelta(volP, volPrev))} vs période d'avant</span></div>
+      </div>
+      <div class="bl-chart"><canvas id="chart-bilan" aria-label="Volume soulevé par semaine"></canvas></div>
+    </div>
+
+    <div class="sec-row"><h2>En chiffres</h2></div>
+    <div class="bl-nums">
+      <div><small>Temps d'entraînement</small><b>${hmFmt(totalH * 3600)}</b></div>
+      <div><small>Durée moyenne</small><b>${durs.length ? hmFmt(durs.reduce((t, d) => t + d, 0) / durs.length) : '—'}</b></div>
+      <div><small>Séries validées</small><b>${setsDone.toLocaleString('fr-FR')}</b></div>
+      <div><small>Depuis le début</small><b>${ws.length} <em>séances</em></b></div>
+    </div>
+    <div class="spacer"></div>
+  `;
+  requestAnimationFrame(() => buildBilanChart(weeks, ws));
+}
+
+function buildBilanChart(weeks, ws) {
+  const el = document.getElementById('chart-bilan');
+  if (!el || typeof Chart === 'undefined') return;
+  if (charts.bilan) { try { charts.bilan.destroy(); } catch {} }
+  const data = weeks.map(k => Math.round(ws.filter(w => (w.weekKey || getWeekKey(w.date)) === k).reduce((t, w) => t + (w.totalVolume || 0), 0) / 100) / 10);
+  const done = data.slice(0, -1).filter(x => x > 0);
+  const avg = done.length ? done.reduce((t, x) => t + x, 0) / done.length : 0;
+  const last = data.length - 1;
+  const font = { family: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif", size: 11 };
+  charts.bilan = new Chart(el.getContext('2d'), {
+    data: {
+      labels: weeks.map(k => { const d = new Date(k + 'T12:00:00'); return `${d.getDate()}/${d.getMonth() + 1}`; }),
+      datasets: [
+        { type: 'bar', label: 'Volume', data, order: 2,
+          backgroundColor: data.map((_, i) => i === last ? '#0A0A0A' : '#E4E4E4'),
+          borderRadius: 6, borderSkipped: false, maxBarThickness: 22, categoryPercentage: 0.72 },
+        ...(avg ? [{ type: 'line', label: 'Moyenne', data: data.map(() => Math.round(avg * 10) / 10), order: 1,
+          borderColor: '#0A0A0A', borderWidth: 1.5, borderDash: [4, 4], pointRadius: 0, fill: false }] : [])
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: { duration: 350 },
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#0A0A0A', titleColor: '#fff', bodyColor: '#E6E6E6', padding: 10, cornerRadius: 10,
+          displayColors: false, titleFont: { ...font, weight: '600' }, bodyFont: font,
+          callbacks: {
+            title: items => `Semaine du ${formatDate(weeks[items[0].dataIndex])}`,
+            label: ctx => `${ctx.dataset.label} : ${String(ctx.parsed.y).replace('.', ',')} t`
+          }
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, border: { display: false }, ticks: { color: '#737373', font, maxRotation: 0, autoSkip: true, maxTicksLimit: 6 } },
+        y: { beginAtZero: true, grid: { color: '#F0F0F0' }, border: { display: false },
+             ticks: { color: '#737373', font, maxTicksLimit: 4, callback: v => `${String(v).replace('.', ',')} t` } }
+      }
+    }
+  });
+}
+
+function setPeriod(n) { period = n; destroyCharts(); renderStats(); }
+function bilanSegButtons() {
+  return [['week', 'Semaine'], [4, '1 mois'], [13, '3 mois'], [26, '6 mois']]
+    .map(([n, l]) => `<button class="${period === n ? 'active' : ''}" aria-pressed="${period === n}" onclick="setPeriod(${typeof n === 'number' ? n : `'${n}'`})">${l}</button>`).join('');
+}
 
 // ============================================================
 // 8b. PROFIL & PARAMÈTRES
@@ -3799,8 +4028,12 @@ function saveProfile() {
 }
 
 // ============================================================
-// 8a. PROGRÈS : évolution des charges
+// 8a. ÉVOLUTION PAR MUSCLE (Progrès · Évolution)
 // ============================================================
+// Volume = tonnage de la semaine (poids × reps) des exercices du muscle.
+// Charge = indice : charge la plus lourde de chaque exercice comparée à ta 1re fois
+// sur cet exercice, moyenné par semaine. Comparable même quand les exercices changent (semaines A/B).
+
 const MUSCLES = ['Pecs', 'Dos', 'Épaules', 'Biceps', 'Triceps', 'Quadriceps', 'Ischios', 'Fessiers', 'Mollets', 'Abdos'];
 const SLUG_MUSCLE = {
   Pecs:       ['dc-barre', 'di-halteres', 'ecarte-vis-a-vis', 'di-machine', 'dips', 'ecarte-unilateral', 'dc-halteres', 'di-barre', 'ecarte-halteres', 'dc-smith', 'di-poulie', 'dc-machine', 'dd-machine', 'ecarte-poulie-haute', 'ecarte-poulie-basse'],
@@ -3829,7 +4062,18 @@ const FREE_SLUGS = [...BODYWEIGHT_SLUGS, 'releve-genoux', 'releve-genoux-rot', '
 function isFree(name) { return FREE_SLUGS.includes(EXO_MEDIA[name]); }
 // Série réellement faite : une série non validée est enregistrée à 0 × 0
 function setDone(st, name) { return (parseInt(st?.reps) || 0) > 0 && ((parseFloat(st.weight) || 0) > 0 || isFree(name)); }
+
+// Muscles suivis en répétitions (exercices au poids du corps, le tonnage n'aurait pas de sens)
+const REPS_MUSCLES = ['Abdos'];
 function bodyWeight() { const w = [...(S.weights || [])].sort((a, b) => a.date.localeCompare(b.date)).at(-1); return w?.weight || 75; }
+
+let evoMuscle = 'Pecs';
+let evoWeeks  = 12;
+
+// Clés des N dernières semaines (lundi), de la plus ancienne à la plus récente
+function lastWeekKeys(n) {
+  return Array.from({ length: n }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (n - 1 - i) * 7); return getWeekKey(d); });
+}
 
 // Historique par exercice : [{ date, weekKey, load, vol, reps, top }] trié par date.
 // load = charge la plus lourde de la séance (poids de corps compris pour tractions/dips) : Julien veut
@@ -3855,6 +4099,29 @@ function exoHistory() {
   return map;
 }
 
+// Séries hebdo d'un muscle : volume (t, ou reps si exercices au poids du corps) et indice de charge (% vs 1re fois)
+function muscleSeries(muscle, weeks, hist = exoHistory()) {
+  const keys = lastWeekKeys(weeks);
+  const exos = Object.keys(hist).filter(n => exoMuscle(n) === muscle);
+  const byWeek = keys.map(k => ({ key: k, vol: 0, reps: 0, idx: [] }));
+  exos.forEach(n => {
+    const h = hist[n];
+    const base = h.find(x => x.load > 0)?.load || 0;
+    h.forEach(x => {
+      const wk = byWeek.find(b => b.key === x.weekKey);
+      if (!wk) return;
+      wk.vol += x.vol; wk.reps += x.reps;
+      if (base && x.load) wk.idx.push(x.load / base * 100 - 100);
+    });
+  });
+  const useReps = REPS_MUSCLES.includes(muscle) || (byWeek.every(b => !b.vol) && byWeek.some(b => b.reps));
+  return {
+    keys, useReps, exos,
+    volume: byWeek.map(b => useReps ? b.reps : Math.round(b.vol / 100) / 10),       // tonnes, 1 décimale
+    charge: byWeek.map(b => b.idx.length ? Math.round(b.idx.reduce((t, v) => t + v, 0) / b.idx.length * 10) / 10 : null)
+  };
+}
+
 // La charge telle qu'elle a été soulevée : « 60 kg » (poids du corps : « +15 kg » de lest, ou « poids du corps »)
 function topFmt(t) {
   if (!t) return '—';
@@ -3869,6 +4136,17 @@ function deltaPill(v, suffix = '%') {
   const cls = v > 0 ? 'up' : v < 0 ? 'down' : '';
   return `<span class="dpill ${cls}">${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toLocaleString('fr-FR')} ${suffix}</span>`;
 }
+// Résumé : volume des 4 dernières semaines vs les 4 précédentes, charge (dernier point vs premier de la période)
+function seriesSummary(sr) {
+  const v = sr.volume, n = v.length;
+  const last4 = v.slice(-4).reduce((t, x) => t + x, 0), prev4 = v.slice(-8, -4).reduce((t, x) => t + x, 0);
+  // Charge : dernier point connu, et son évolution sur 4 semaines (vs le dernier point d'il y a 4 semaines ou avant)
+  const c = sr.charge, lastI = c.map((x, i) => x === null ? -1 : i).reduce((a, b) => Math.max(a, b), -1);
+  let refI = -1; for (let i = lastI - 4; i >= 0; i--) { if (c[i] !== null) { refI = i; break; } }
+  return { last4, volDelta: pctDelta(last4, prev4), chargeNow: lastI >= 0 ? c[lastI] : null,
+           chargeDelta: (lastI >= 0 && refI >= 0) ? Math.round((c[lastI] - c[refI]) * 10) / 10 : null };
+}
+
 function sparkline(values, w = 76, h = 26) {
   const pts = values.map((v, i) => [i, v]).filter(([, v]) => v !== null);
   if (pts.length < 2) return `<svg class="evo-spark" viewBox="0 0 ${w} ${h}" aria-hidden="true"></svg>`;
@@ -3882,115 +4160,154 @@ function sparkline(values, w = 76, h = 26) {
   return `<svg class="evo-spark" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${d}" fill="none" stroke="#0A0A0A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${x(li).toFixed(1)}" cy="${y(lv).toFixed(1)}" r="2.4" fill="#0A0A0A"/></svg>`;
 }
 
-// ── Page Progrès : une seule question, « est-ce que mes charges montent ? »
-// Pour chaque exercice : ta charge max actuelle comparée à celle du début de la période.
-const PROG_PERIODS = [['all', 'Début', 'depuis le début'], [90, '3 mois', 'en 3 mois'], [30, '1 mois', 'en 1 mois'], [14, '2 sem.', 'en 2 semaines'], [7, '1 sem.', 'en 1 semaine']];
-let progPeriod = 'all';
-let progMuscle = null;      // muscle déplié
-function setProgPeriod(p) { progPeriod = p; haptic([4]); renderEvolution(); }
-function openMuscleProgress(m) { progMuscle = m; if (S.view === 'progress') setProgressTab('evolution'); else navigate('progress'); }
-
-// Points à comparer sur la période : le dernier fait avant son début (repère), puis ceux de la période.
-// Semaines A/B : un exercice revient tous les 15 jours, « 1 semaine » se compare donc à la fois d'avant.
-function progPoints(h) {
-  const pts = h.filter(x => x.top);
-  if (progPeriod === 'all') return pts;
-  const start = localDateStr(new Date(Date.now() - progPeriod * 864e5));
-  const inP = pts.filter(x => x.date > start), ref = pts.filter(x => x.date <= start).at(-1);
-  return inP.length ? [ref, ...inP].filter(Boolean) : [];
-}
-function progRows() {
-  return Object.entries(exoHistory()).map(([n, h]) => {
-    const p = progPoints(h);
-    return p.length < 2 ? null : { n, m: TRACKED_MUSCLES.includes(exoMuscle(n)) ? exoMuscle(n) : 'Autres', from: p[0], to: p.at(-1), gain: kgDelta(p.at(-1).load - p[0].load) };
-  }).filter(Boolean);
-}
-function kgTxt(v) { return String(v).replace('.', ','); }
-function gainTxt(v) { return !v ? 'stable' : `${v > 0 ? '+' : '−'}${kgTxt(Math.abs(v))}\u00A0kg`; }
-function gainEl(v) { return `<span class="pg-g ${v > 0 ? 'up' : v < 0 ? 'down' : ''}">${gainTxt(v)}</span>`; }
-const avgGain = rows => kgDelta(rows.reduce((t, r) => t + r.gain, 0) / rows.length);
-
 function renderEvolution() {
-  const rows = progRows(), per = PROG_PERIODS.find(p => p[0] === progPeriod)[2];
-  const cnt = f => rows.filter(f).length, up = cnt(r => r.gain > 0), same = cnt(r => !r.gain), down = cnt(r => r.gain < 0);
-  const groups = [...TRACKED_MUSCLES, 'Autres'].map(m => ({ m, r: rows.filter(x => x.m === m).sort((a, b) => b.gain - a.gain) })).filter(g => g.r.length);
-  const avg = rows.length ? avgGain(rows) : 0;
-  document.getElementById('app').innerHTML = viewHead('Progrès') + `
-    <div class="bl-seg pg-seg" role="group" aria-label="Période">
-      ${PROG_PERIODS.map(([k, l]) => `<button class="${progPeriod === k ? 'active' : ''}" aria-pressed="${progPeriod === k}" onclick="setProgPeriod(${k === 'all' ? `'all'` : k})">${l}</button>`).join('')}
-    </div>
-    ${rows.length ? `
-    <section class="pg-hero">
-      <strong class="${avg > 0 ? 'up' : avg < 0 ? 'down' : ''}">${avg ? gainTxt(avg) : 'Stable'}</strong>
-      <p>${avg ? 'par exercice en moyenne' : 'Tes charges n’ont pas bougé'} ${per}</p>
-      <p class="pg-cnt">${[up && `${up} en hausse`, same && `${same} stable${same > 1 ? 's' : ''}`, down && `${down} en baisse`].filter(Boolean).join(', ')}</p>
+  const hist = exoHistory();
+  const sr = muscleSeries(evoMuscle, evoWeeks, hist);
+  const sum = seriesSummary(sr);
+  const unit = sr.useReps ? 'reps' : 't';
+  const hasData = sr.volume.some(v => v > 0);
+
+  // Exercices du muscle sur la période : charge max de la 1re à la dernière séance
+  const from = sr.keys[0];
+  const exRows = sr.exos.map(n => {
+    const h = hist[n].filter(x => x.weekKey >= from && x.top);
+    if (!h.length) return null;
+    return { n, first: h[0].load, last: h[h.length - 1].load, date: h[h.length - 1].date, firstTop: h[0].top, lastTop: h[h.length - 1].top };
+  }).filter(Boolean).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
+
+  const h1 = r => r.first === r.last ? `${topFmt(r.lastTop)} · ${r.date.slice(8, 10)}/${r.date.slice(5, 7)}` : `${topFmt(r.firstTop)} → ${topFmt(r.lastTop)}`;
+  const allRows = TRACKED_MUSCLES.map(m => ({ m, sr: muscleSeries(m, evoWeeks, hist) }))
+    .map(o => ({ ...o, sum: seriesSummary(o.sr) }))
+    .filter(o => o.sr.volume.some(v => v > 0));
+
+  document.getElementById('app').innerHTML = progressHead() + `
+    ${evoTabs()}
+
+    <section class="card evo-card">
+      <div class="evo-head">
+        <h2>${evoMuscle}</h2>
+        <div class="evo-seg" role="group" aria-label="Période">
+          ${[[8, '8 sem.'], [12, '12 sem.'], [26, '6 mois']].map(([n, l]) => `<button class="${evoWeeks === n ? 'active' : ''}" aria-pressed="${evoWeeks === n}" onclick="setEvoWeeks(${n})">${l}</button>`).join('')}
+        </div>
+      </div>
+      <div class="evo-kpis">
+        <div class="evo-kpi">
+          <span class="evo-kpi-l">Volume · 4 sem.</span>
+          <b>${sr.useReps ? Math.round(sum.last4).toLocaleString('fr-FR') : sum.last4.toFixed(1).replace('.', ',')} <small>${unit}</small></b>
+          ${deltaPill(sum.volDelta)}<span class="evo-kpi-s">vs 4 sem. avant</span>
+        </div>
+        <div class="evo-kpi">
+          <span class="evo-kpi-l">Charge</span>
+          <b>${sum.chargeNow === null ? '—' : `${sum.chargeNow > 0 ? '+' : ''}${String(sum.chargeNow).replace('.', ',')} <small>%</small>`}</b>
+          ${deltaPill(sum.chargeDelta, 'pts')}<span class="evo-kpi-s">en 4 semaines</span>
+        </div>
+      </div>
+      ${hasData ? `
+        <div class="evo-legend"><span><i class="lg-bar"></i>Volume (${unit})</span><span><i class="lg-line"></i>Charge (% vs 1re fois)</span></div>
+        <div class="evo-chart"><canvas id="chart-evo" aria-label="Évolution du volume et de la charge — ${evoMuscle}"></canvas></div>`
+      : `<div class="empty evo-empty"><h3>Pas encore de séance</h3><p>Les exercices « ${evoMuscle} » apparaîtront ici dès ta première séance enregistrée.</p></div>`}
     </section>
-    <div class="pg-list">
-      ${groups.map(g => `
-      <details${g.m === progMuscle ? ' open' : ''} ontoggle="if(this.open)progMuscle='${g.m}'">
-        <summary><b>${g.m}</b>${gainEl(avgGain(g.r))}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
-        ${g.r.map(r => `
-        <button class="pg-ex" onclick="showExoProgress('${r.n.replace(/'/g, "\\'")}')">
+
+    ${exRows.length ? `
+    <div class="sec-row"><h2>Exercices</h2><span class="sec-note">charge max · début → fin</span></div>
+    <div class="card evo-list">
+      ${exRows.map(r => `
+        <div class="evo-ex">
           ${exoThumbHTML(r.n)}
-          <span><b>${r.n}</b><small>${topFmt(r.from.top)} → ${topFmt(r.to.top)}</small></span>
-          ${gainEl(r.gain)}
+          <div class="evo-ex-b"><span class="evo-ex-n">${r.n}</span><span class="evo-ex-s">${h1(r)}</span></div>
+          ${deltaPill(kgDelta(r.last - r.first), 'kg')}
+        </div>`).join('')}
+    </div>` : ''}
+
+    ${allRows.length ? `
+    <div class="sec-row"><h2>Tous les muscles</h2><span class="sec-note">volume · charge</span></div>
+    <div class="card evo-list">
+      ${allRows.map(o => `
+        <button class="evo-row${o.m === evoMuscle ? ' on' : ''}" onclick="setEvoMuscle('${o.m}')">
+          <span class="evo-row-n">${o.m}</span>
+          ${sparkline(o.sr.volume)}
+          <span class="evo-row-d">${deltaPill(o.sum.volDelta)}${deltaPill(o.sum.chargeDelta, 'pts')}</span>
         </button>`).join('')}
-      </details>`).join('')}
-    </div>` : `
-    <div class="empty"><h3>${S.workouts.length ? 'Rien à comparer sur cette période' : 'Pas encore de séance'}</h3><p>${S.workouts.length ? 'Il faut avoir fait un exercice au moins deux fois. Essaie une période plus longue.' : 'Tes charges apparaîtront ici après deux séances du même exercice.'}</p></div>`}
-    <div class="pg-links">
-      <button onclick="setProgressTab('history')">Toutes mes séances<span aria-hidden="true">›</span></button>
-      <button onclick="setProgressTab('stats')">Bilan de la semaine<span aria-hidden="true">›</span></button>
-    </div>
-    <div class="spacer"></div>`;
-  if (progMuscle) requestAnimationFrame(() => document.querySelector('.pg-list details[open]')?.scrollIntoView({ block: 'nearest' }));
+    </div>` : ''}
+    <div class="spacer"></div>
+  `;
+  if (hasData) requestAnimationFrame(() => buildEvoChart(sr, unit));
 }
 
-// Détail d'un exercice : une courbe, la charge, rien d'autre
-function showExoProgress(n) {
-  const p = progPoints(exoHistory()[n] || []); if (!p.length) return;
-  const gain = kgDelta(p.at(-1).load - p[0].load), per = PROG_PERIODS.find(x => x[0] === progPeriod)[2];
-  showModal(`
-    <div class="modal-head"><div><div class="modal-title">${n}</div><div class="modal-sub">${gain ? `${gainTxt(gain)} ${per}` : `Même charge ${per}`}</div></div><button class="modal-close" onclick="closeModal()" aria-label="Fermer">×</button></div>
-    <div class="pg-now"><strong id="pg-v"></strong><span id="pg-d"></span></div>
-    <svg class="pg-ch" id="pg-ch" role="img" aria-label="Charge de ${topFmt(p[0].top)} à ${topFmt(p.at(-1).top)}"></svg>
-    <p class="meas-hint">Glisse le doigt sur la courbe pour revoir chaque séance.</p>
-    <button class="btn btn-primary" onclick="closeModal()">Fermer</button>`);
-  lineChart(document.getElementById('pg-ch'), p.map(x => ({ v: x.load, d: x.date, t: topFmt(x.top) })), (x, last) => {
-    document.getElementById('pg-v').textContent = x.t;
-    document.getElementById('pg-d').textContent = last ? `ta dernière fois, ${formatDate(x.d)}` : formatDate(x.d);
+function buildEvoChart(sr, unit) {
+  const el = document.getElementById('chart-evo');
+  if (!el || typeof Chart === 'undefined') return;
+  if (charts.evo) { try { charts.evo.destroy(); } catch {} }
+  const labels = sr.keys.map(k => { const d = new Date(k + 'T12:00:00'); return `${d.getDate()}/${d.getMonth() + 1}`; });
+  const last = sr.volume.length - 1;
+  const font = { family: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif", size: 11 };
+  const fmtVolume = v => unit === 'reps' ? `${Math.round(v)} reps` : `${String(v).replace('.', ',')} t`;
+  charts.evo = new Chart(el.getContext('2d'), {
+    data: {
+      labels,
+      datasets: [
+        { type: 'bar', label: 'Volume', data: sr.volume, yAxisID: 'y', order: 2,
+          backgroundColor: sr.volume.map((_, i) => i === last ? '#0A0A0A' : '#E4E4E4'),
+          hoverBackgroundColor: sr.volume.map((_, i) => i === last ? '#0A0A0A' : '#CFCFCF'),
+          borderRadius: 6, borderSkipped: false, maxBarThickness: 22, categoryPercentage: 0.72 },
+        { type: 'line', label: 'Charge', data: sr.charge, yAxisID: 'y1', order: 1, spanGaps: true,
+          borderColor: '#0A0A0A', borderWidth: 2.2, tension: 0.35, fill: false,
+          pointRadius: sr.charge.map((v, i) => v === null ? 0 : (i === sr.charge.map((x, j) => x === null ? -1 : j).reduce((a, b) => Math.max(a, b)) ? 4.5 : 2.5)),
+          pointBackgroundColor: '#fff', pointBorderColor: '#0A0A0A', pointBorderWidth: 2, pointHoverRadius: 5 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: { duration: 350 },
+      interaction: { mode: 'index', intersect: false },
+      layout: { padding: { top: 6, right: 2, left: 0, bottom: 0 } },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#0A0A0A', titleColor: '#fff', bodyColor: '#E6E6E6', padding: 10, cornerRadius: 10,
+          displayColors: false, titleFont: { ...font, weight: '600' }, bodyFont: font,
+          callbacks: {
+            title: items => `Semaine du ${formatDate(sr.keys[items[0].dataIndex])}`,
+            label: ctx => ctx.dataset.label === 'Volume'
+              ? `Volume : ${fmtVolume(ctx.parsed.y)}`
+              : (ctx.parsed.y === null ? '' : `Charge : ${ctx.parsed.y > 0 ? '+' : ''}${String(ctx.parsed.y).replace('.', ',')} %`)
+          }
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, border: { display: false }, ticks: { color: '#737373', font, maxRotation: 0, autoSkip: true, maxTicksLimit: 6 } },
+        y: { position: 'left', beginAtZero: true, grid: { color: '#F0F0F0' }, border: { display: false },
+             ticks: { color: '#737373', font, maxTicksLimit: 4, callback: v => unit === 'reps' ? v : `${String(v).replace('.', ',')} t` } },
+        y1: { position: 'right', grid: { display: false }, border: { display: false }, grace: '15%',
+              min: Math.min(0, Math.floor(Math.min(...sr.charge.filter(v => v !== null), 0) / 5) * 5),
+              ticks: { color: '#0A0A0A', font, maxTicksLimit: 4, callback: v => `${v > 0 ? '+' : ''}${Math.round(v)} %` } }
+      }
+    }
   });
 }
 
-// Courbe simple que l'on parcourt au doigt : points = [{ v, d: 'AAAA-MM-JJ' }], out(point, estLeDernier)
-function lineChart(el, pts, out) {
-  const H = 190, N = pts.length - 1; let k = N;
-  const day = d => new Date(d + 'T12:00:00').getTime(), t0 = day(pts[0].d), t1 = day(pts[N].d);
-  const vals = pts.map(p => p.v), lo = Math.min(...vals), hi = Math.max(...vals);
-  const pos = i => t1 > t0 ? (day(pts[i].d) - t0) / (t1 - t0) : N ? i / N : .5;
-  const draw = () => {
-    const W = el.clientWidth; if (!W) return;
-    const x = i => 12 + pos(i) * (W - 24), y = v => hi > lo ? 22 + (1 - (v - lo) / (hi - lo)) * (H - 66) : H / 2 - 12;
-    const line = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(p.v).toFixed(1)}`).join('');
-    el.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    el.innerHTML = `<path d="${line}L${x(N).toFixed(1)} ${H - 26}L${x(0).toFixed(1)} ${H - 26}Z" fill="var(--surface2)"/><path d="${line}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M${x(k).toFixed(1)} 10V${H - 26}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="2 5"/><circle cx="${x(k).toFixed(1)}" cy="${y(pts[k].v).toFixed(1)}" r="7.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="4"/><text x="0" y="${H - 5}">${formatDate(pts[0].d).replace(/^\S+ /, '')}</text>${N ? `<text x="${W}" y="${H - 5}" text-anchor="end">${formatDate(pts[N].d).replace(/^\S+ /, '')}</text>` : ''}`;
-    out(pts[k], k === N);
-  };
-  const move = e => {
-    const r = el.getBoundingClientRect(), f = (e.clientX - r.left - 12) / (r.width - 24);
-    const n = pts.reduce((b, _, i) => Math.abs(pos(i) - f) < Math.abs(pos(b) - f) ? i : b, 0);
-    if (n !== k) { k = n; haptic([3]); draw(); }
-  };
-  el.onpointerdown = e => { el.setPointerCapture?.(e.pointerId); move(e); };
-  el.onpointermove = e => { if (e.buttons || e.pointerType === 'mouse') move(e); };
-  el.onpointerup = el.onpointercancel = el.onpointerleave = () => { if (k !== N) { k = N; draw(); } };
-  draw();
+// Onglets de muscle : famille (Push / Pull / Legs) puis les muscles de la famille, soulignés
+function evoTabs() {
+  const fam = SETS_FAMILIES.find(f => f[2].includes(evoMuscle)) || SETS_FAMILIES[0];
+  return `
+    <div class="sets-tabs evo-fam" role="tablist" aria-label="Famille">
+      ${SETS_FAMILIES.map(([k, l, ms]) => `<button class="sets-tab${k === fam[0] ? ' on' : ''}" role="tab" aria-selected="${k === fam[0]}" onclick="setEvoMuscle('${k === fam[0] ? evoMuscle : ms[0]}')">${l}</button>`).join('')}
+    </div>
+    <div class="evo-mtabs" role="tablist" aria-label="Muscle">
+      ${fam[2].map(m => `<button class="evo-mtab${m === evoMuscle ? ' on' : ''}" role="tab" aria-selected="${m === evoMuscle}" onclick="setEvoMuscle('${m}')">${m}</button>`).join('')}
+    </div>`;
 }
+function kgTxt(v) { return String(v).replace('.', ','); }
+// Accueil et bilan → Progrès, sur ce muscle
+function openMuscleProgress(m) { evoMuscle = m; progressTab = 'evolution'; if (S.view === 'progress') setProgressTab('evolution'); else navigate('progress'); }
+function setEvoMuscle(m) { evoMuscle = m; destroyCharts(); renderEvolution(); document.getElementById('app').scrollTop = 0; }
+function setEvoWeeks(n)  { evoWeeks = n;  destroyCharts(); renderEvolution(); }
 
 function destroyCharts() {
   Object.values(charts).forEach(c=>{ try{ c.destroy(); }catch{} });
   charts={};
 }
+
+
 
 // ============================================================
 // 8c. RÉCUPÉRATION & SÉRIES PAR MUSCLE (Accueil)
@@ -4314,7 +4631,7 @@ function weekRecapCard() {
 }
 
 function defaultRecapWk() { return new Date().getDay() === 0 ? thisWeekKey() : shiftWeek(thisWeekKey(), -1); }
-function openWeekBilan(wk) { recapWk = wk; navigate('stats'); }
+function openWeekBilan(wk) { recapWk = wk; period = 'week'; progressTab = 'stats'; navigate('progress'); }
 function setRecapWk(wk) { recapWk = wk; renderWeekBilan(); document.getElementById('app').scrollTop = 0; }
 
 // Progrès · Bilan · Semaine : le bilan hebdo en entier dans la page
@@ -4339,7 +4656,9 @@ function renderWeekBilan() {
   const upList = [...r.prog.up].sort((a, b) => b.d - a.d).slice(0, 3);
   const downList = [...r.prog.down].sort((a, b) => a.d - b.d).slice(0, 3);
 
-  document.getElementById('app').innerHTML = progressHead('Bilan de la semaine') + `
+  document.getElementById('app').innerHTML = progressHead() + `
+    <div class="bl-seg" role="group" aria-label="Période">${bilanSegButtons()}</div>
+
     <section class="card card-dark bl-hero">
       <div class="wb-nav">
         <button class="wb-arrow" onclick="setRecapWk('${shiftWeek(wk, -1)}')" ${wk <= first ? 'disabled' : ''} aria-label="Semaine précédente">‹</button>
@@ -4733,7 +5052,7 @@ function showToast(msg) {
 // ============================================================
 
 let seanceMode  = 'muscu';     // Séance : 'muscu' | 'run' | 'ride'
-let progressTab = 'evolution'; // Progrès : 'evolution' (page principale) | 'history' | 'stats' (bilan de la semaine)
+let progressTab = 'evolution'; // Progrès : 'evolution' | 'history' | 'stats'
 
 const VIEW_RENDERERS = {
   dashboard: () => renderDashboard(),
@@ -4808,9 +5127,8 @@ function setSeanceGroup(k) {
   setWorkoutMuscle(k);
 }
 
-// Pages ouvertes depuis Progrès : un titre et un retour
-function progressHead(title) {
-  return viewHead(title, { left: `<button class="icon-btn" onclick="setProgressTab('evolution')" aria-label="Retour à Progrès">${ICON_BACK}</button>` });
+function progressHead() {
+  return viewHead('Progrès') + chipRow([['evolution', 'Évolution'], ['history', 'Historique'], ['stats', 'Bilan']], progressTab, 'setProgressTab');
 }
 
 function profileHead() {
@@ -4829,7 +5147,7 @@ function setSeanceMode(mode) {
   document.getElementById('app').scrollTop = 0;
 }
 
-function renderProgress() { progressTab === 'stats' ? renderWeekBilan() : progressTab === 'history' ? renderHistory() : renderEvolution(); }
+function renderProgress() { progressTab === 'stats' ? renderStats() : progressTab === 'history' ? renderHistory() : renderEvolution(); }
 
 function setProgressTab(tab) {
   if (tab === progressTab) return;
@@ -5072,7 +5390,6 @@ function initNavGesture() {
     items.forEach(el => el.classList.toggle('active', el === target));
     window.moveNavLens();
     if (target.dataset.view !== S.view) requestAnimationFrame(() => setTimeout(() => navigate(target.dataset.view), 0));
-    else if (S.view === 'progress') setProgressTab('evolution');   // retoucher l'onglet : retour à la page principale
   };
   nav.addEventListener('pointerup', () => end(false));
   nav.addEventListener('pointercancel', () => end(true));
@@ -5089,7 +5406,7 @@ function initSwipe() {
   el.addEventListener('touchend', e => {
     if (document.body.classList.contains('menu-open')) return;
     // Zones qui ont leur propre geste horizontal : carrousel, onglets de muscle, graphiques (info-bulle)
-    if (e.target.closest?.('.rec-pager, canvas, .sets-tabs, .bl-seg')) return;
+    if (e.target.closest?.('.rec-pager, .evo-mtabs, canvas, .sets-tabs, .bl-seg')) return;
     const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
     if (Date.now()-st>400 || Math.abs(dx)<60 || Math.abs(dx)<Math.abs(dy)*2) return;
     const idx=VIEWS.indexOf(S.view||'dashboard');
@@ -5102,7 +5419,6 @@ function navigate(view) {
   // Anciennes vues regroupées : Course/Vélo → Séance, Historique/Stats → Progrès
   if (view === 'run')       { view = 'workout'; }
   if (view === 'nutrition') { view = 'dashboard'; }
-  if (view === 'progress' && S.view !== 'progress') progressTab = 'evolution';   // l'onglet ouvre toujours la page principale
   if (view === 'history') { progressTab = 'history'; view = 'progress'; }
   if (view === 'stats')   { progressTab = 'stats';   view = 'progress'; }
   if (!VIEW_RENDERERS[view]) view = 'dashboard';

@@ -1726,9 +1726,26 @@ body.in-seance .bottom-nav { display: none; }
 /* ============================================================
    31. PROGRÈS · ÉVOLUTION PAR MUSCLE
    ============================================================ */
+.evo-controls { display: flex; gap: 6px; margin-bottom: 10px; }
+.evo-muscles { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.evo-muscles .chip { flex: 0 0 auto; height: 34px; padding: 0 13px; }
+.evo-card { padding: 16px; }
+.evo-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.evo-head h2 { font-size: 22px; font-weight: 700; letter-spacing: -.03em; }
+.evo-period { font-size: 12px; color: var(--t2); white-space: nowrap; }
+.evo-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.evo-kpi { background: var(--surface2); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
+.evo-kpi-l { font-size: 11px; font-weight: 500; color: var(--t2); }
+.evo-kpi b { font-size: 22px; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.evo-kpi b small { font-size: 12px; font-weight: 500; color: var(--t2); }
+.evo-kpi-s { font-size: 11px; color: var(--t3); }
+.evo-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 11px; color: var(--t2); margin-bottom: 6px; }
+.evo-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .lg-bar  { width: 10px; height: 10px; border-radius: 3px; background: #D6D6D6; box-shadow: inset -5px 0 0 #0A0A0A; }
 .lg-line { width: 16px; height: 2px; border-radius: 2px; background: #0A0A0A; position: relative; }
 .lg-line::after { content: ""; position: absolute; left: 5px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.6px #0A0A0A; }
+.evo-chart { position: relative; height: 220px; }
+.evo-empty { padding: 26px 10px; }
 
 .dpill {
   display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: var(--r-pill);
@@ -1750,7 +1767,16 @@ body.in-seance .bottom-nav { display: none; }
 .evo-row-n { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; }
 .evo-row.on .evo-row-n { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .evo-spark { width: 76px; height: 26px; flex-shrink: 0; }
-@media (max-width: 360px) { .evo-spark { width: 56px; } }
+.evo-row-d { display: flex; gap: 4px; flex-shrink: 0; }
+@media (max-width: 360px) { .evo-spark { width: 56px; } .evo-kpi b { font-size: 19px; } }
+.evo-seg { display: flex; gap: 2px; background: var(--surface2); border-radius: var(--r-pill); padding: 3px; flex-shrink: 0; }
+.evo-seg button { height: 28px; padding: 0 10px; border: none; border-radius: var(--r-pill); background: none; font-size: 12px; font-weight: 500; color: var(--t2); cursor: pointer; white-space: nowrap; }
+.evo-seg button.active { background: var(--ink); color: #fff; font-weight: 600; }
+.evo-head { align-items: center; }
+.evo-head h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 360px) { .evo-seg button { padding: 0 7px; font-size: 11px; } .evo-head h2 { font-size: 19px; } }
+.evo-head { flex-wrap: wrap; row-gap: 8px; }
+.evo-head h2 { overflow: visible; text-overflow: clip; flex: 1 1 auto; }
 
 /* Progression de la séance (collée en haut pendant le défilement) */
 .wk-progress {
@@ -2007,11 +2033,31 @@ body.in-seance .bottom-nav { display: none; }
 .bl-hero-tiles b em { font-style: normal; font-size: 13px; font-weight: 500; color: rgba(255,255,255,.6); margin-left: 1px; }
 .bl-hero-tiles span { font-size: 11px; line-height: 1.3; color: rgba(255,255,255,.6); }
 
+.bl-reg { padding: 14px 16px; }
+.bl-weeks { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 3px; height: 64px; align-items: end; }
+.bl-wk { height: 100%; display: flex; align-items: flex-end; background: var(--surface2); border-radius: 4px; overflow: hidden; }
+.bl-wk i { display: block; width: 100%; background: #BDBDBD; border-radius: 4px; }
+.bl-wk.full i { background: var(--ink); }
+.bl-wk.cur { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.bl-weeks-x { display: flex; justify-content: space-between; font-size: 11px; color: var(--t3); margin-top: 6px; }
+.bl-facts { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.bl-facts div { display: flex; align-items: baseline; gap: 8px; font-size: 13px; color: var(--t2); }
+.bl-facts b { font-size: 17px; font-weight: 700; color: var(--t1); font-variant-numeric: tabular-nums; min-width: 34px; }
+
 .bl-ex { width: 100%; background: none; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .bl-ex + .bl-ex { border-top: 1px solid var(--border); }
+.bl-ex-r { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.bl-ex-r .evo-spark { width: 56px; height: 22px; }
 .bl-rec { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; }
 .bl-rec b { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .bl-rec small { font-size: 11.5px; font-weight: 600; color: #00703F; }
+.bl-empty { font-size: 13px; color: var(--t2); margin: 8px 0; line-height: 1.4; }
+
+.bl-vol { padding: 14px 16px; }
+.bl-vol-head b { font-size: 24px; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.bl-vol-head b small { font-size: 13px; font-weight: 500; color: var(--t2); }
+.bl-vol-head span { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 12px; color: var(--t2); margin-top: 2px; }
+.bl-chart { height: 170px; margin-top: 10px; }
 
 .bl-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .bl-nums > div { background: var(--surface); box-shadow: var(--sh-2); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
@@ -2022,7 +2068,9 @@ body.in-seance .bottom-nav { display: none; }
   .bl-hero-h { font-size: 21px; }
   .bl-hero-tiles > div { padding: 8px; }
   .bl-hero-tiles b { font-size: 19px; }
+  .bl-ex-r .evo-spark { display: none; }
 }
+.bl-chart { position: relative; overflow: hidden; }
 
 /* ============================================================
    36. RESSENTI D'EXERCICE (Séance)
@@ -2091,12 +2139,20 @@ body::after {
 body.in-seance::after { height: calc(var(--nav-h) + 56px + 30px); }
 
 /* Progrès · Évolution : famille (segmenté) + muscles soulignés, sans bulles sur plusieurs lignes */
+.evo-fam { margin-bottom: 2px; }
+.evo-mtabs { display: flex; gap: 2px; margin: 0 0 14px; border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.evo-mtabs::-webkit-scrollbar { display: none; }
+.evo-mtab { position: relative; flex: 1 0 auto; height: 42px; padding: 0 8px; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 500; color: var(--t3); cursor: pointer; white-space: nowrap; }
+.evo-mtab::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 2.5px; border-radius: 2px; background: var(--ink); transform: scaleX(0); transition: transform .2s cubic-bezier(0.16, 1, 0.3, 1); }
+.evo-mtab.on { color: var(--t1); font-weight: 700; }
+.evo-mtab.on::after { transform: scaleX(1); }
+@media (max-width: 360px) { .evo-mtab { padding: 0 5px; font-size: 13px; } .evo-mtab::after { left: 5px; right: 5px; } }
 /* Graphiques : jamais plus larges que leur carte, même pendant l'image avant l'initialisation de Chart.js */
 canvas { max-width: 100%; }
-.chart-wrap { position: relative; }
+.chart-wrap, .evo-chart, .bl-chart { position: relative; }
 /* Progrès · Tous les muscles : le nom garde sa place sur petit écran */
 .evo-row-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@media (max-width: 360px) { .evo-row .evo-spark { width: 46px; } .evo-row { gap: 8px; } }
+@media (max-width: 360px) { .evo-row .evo-spark { width: 46px; } .evo-row { gap: 8px; } .evo-row-d .dpill { padding: 0 6px; } }
 
 /* Champs date (iOS) : Safari impose une largeur minimale et un style natif au champ date,
    qui sort alors de sa colonne. On neutralise l'apparence native et on autorise la colonne à rétrécir. */
@@ -2255,35 +2311,5 @@ select.form-inp { width: 100%; max-width: 100%; min-width: 0; }
 .runbar .rb-l { flex: 1 1 auto; min-width: 0; }
 .rb-t small { overflow: hidden; text-overflow: ellipsis; }
 .runbar .rb-btn, .runbar .rb-r { flex-shrink: 0; }
-
-/* ============================================================
-   43. PROGRÈS : une période, un chiffre, tes muscles
-   ============================================================ */
-.pg-seg { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-bottom: 0; }
-.pg-seg button { height: 44px; }
-.pg-hero { padding: 26px 0 20px; }
-.pg-hero strong { display: block; font-size: clamp(46px, 15vw, 60px); font-weight: 700; line-height: 1; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
-.pg-hero p { font-size: 17px; line-height: 1.35; margin-top: 8px; }
-.pg-hero .pg-cnt { font-size: 14px; color: var(--t2); margin-top: 4px; }
-.pg-hero .up, .pg-g.up { color: #00703F; } .pg-hero .down, .pg-g.down { color: var(--red); }
-.pg-g { font-size: 16px; font-weight: 600; color: var(--t3); font-variant-numeric: tabular-nums; white-space: nowrap; flex-shrink: 0; }
-.pg-list details { border-top: 1px solid var(--border); }
-.pg-list details:last-child { border-bottom: 1px solid var(--border); }
-.pg-list summary { display: flex; align-items: center; gap: 10px; min-height: 60px; cursor: pointer; list-style: none; }
-.pg-list summary::-webkit-details-marker { display: none; }
-.pg-list summary b { flex: 1; min-width: 0; font-size: 18px; font-weight: 600; letter-spacing: -.02em; }
-.pg-list summary svg { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: var(--t3); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s var(--ease); }
-.pg-list [open] summary svg { transform: rotate(180deg); }
-.pg-ex { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.pg-ex:last-child { padding-bottom: 16px; }
-.pg-ex .th { width: 46px; height: 46px; border-radius: 12px; flex-shrink: 0; }
-.pg-ex > span:nth-child(2) { flex: 1; min-width: 0; }
-.pg-ex b { display: block; font-size: 15px; font-weight: 600; line-height: 1.25; } .pg-ex small { font-size: 13px; color: var(--t2); font-variant-numeric: tabular-nums; }
-.pg-ex .pg-g { font-size: 15px; }
-.pg-links { margin-top: 22px; border-radius: 18px; background: var(--surface2); }
-.pg-links button { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 52px; padding: 0 16px; border: 0; background: none; color: inherit; font: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; }
-.pg-links button + button { border-top: 1px solid var(--border2); } .pg-links span { font-size: 20px; color: var(--t3); }
-.pg-now { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; }
-.pg-now strong { font-size: 40px; font-weight: 700; line-height: 1.05; letter-spacing: -.04em; font-variant-numeric: tabular-nums; } .pg-now span { font-size: 14px; color: var(--t2); }
-.pg-ch { display: block; width: 100%; height: 190px; margin-top: 6px; touch-action: pan-y; cursor: crosshair; } .pg-ch text { font-size: 13px; fill: var(--t3); }
-@media (prefers-reduced-motion: reduce) { .pg-list summary svg { transition: none; } }
+/* Legs compte 5 muscles (abdos compris) : tous les onglets tiennent sans défiler sur petit iPhone */
+@media (max-width: 380px) { .evo-mtabs { gap: 0; } .evo-mtab { padding: 0 3px; font-size: clamp(11.5px, 3.6vw, 13.5px); letter-spacing: -.02em; } .evo-mtab::after { left: 3px; right: 3px; } }
