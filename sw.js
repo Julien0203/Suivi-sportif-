@@ -1,4 +1,4 @@
-const CACHE = 'sport-crm-v84';
+const CACHE = 'sport-crm-v91';
 const ASSETS = [
   './index.html',
   './style.css',
