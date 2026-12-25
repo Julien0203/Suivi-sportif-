@@ -2313,3 +2313,5 @@ select.form-inp { width: 100%; max-width: 100%; min-width: 0; }
 .runbar .rb-btn, .runbar .rb-r { flex-shrink: 0; }
 /* Legs compte 5 muscles (abdos compris) : tous les onglets tiennent sans défiler sur petit iPhone */
 @media (max-width: 380px) { .evo-mtabs { gap: 0; } .evo-mtab { padding: 0 3px; font-size: clamp(11.5px, 3.6vw, 13.5px); letter-spacing: -.02em; } .evo-mtab::after { left: 3px; right: 3px; } }
+/* Titre « Abdos » dans la liste de la séance */
+.ex-group { margin: 14px 2px 0; }

@@ -637,6 +637,9 @@ function variantForGroup(g) {
 }
 // Rang de la séance dans la semaine (1 à 6)
 function sessionIndex(g, v) { return WEEK_SLOTS.findIndex(([gg, n]) => gg === g && `${n}` === `${v}`.slice(1)) + 1; }
+// Séance avec des abdos en fin de programme (Pull 1, Push 2, Legs 2) : signalé partout où elle est affichée
+function absCount(exos) { return (exos || []).filter(e => exoMuscle(e.name) === 'Abdos').length; }
+function sessionAbs(g, v) { return absCount(WORKOUT_PLAN[g]?.[v]); }
 function sessionTitle(g, v) { return `${WORKOUT_PLAN[g]?.label || groupLabel(g)} ${/^[AB][12]$/.test(v) ? v.slice(1) : (v || '')}`.trim(); }
 
 // Dernière perf connue d'un exercice (par son nom, ancien nom compris), quelle que soit la séance
@@ -849,7 +852,7 @@ function renderDashboard() {
       <div class="banner-txt">
         <div class="banner-k">Demain · semaine ${tv[0]}</div>
         <div class="banner-n">${sessionTitle(tg, tv)}</div>
-        <div class="banner-m">${WORKOUT_PLAN[tg].focus?.[tv] || ''}<br>${WORKOUT_PLAN[tg][tv].length} exercices · ${WORKOUT_PLAN[tg][tv].reduce((n, e) => n + e.sets, 0)} séries</div>
+        <div class="banner-m">${WORKOUT_PLAN[tg].focus?.[tv] || ''}${sessionAbs(tg, tv) ? ' + abdos' : ''}<br>${WORKOUT_PLAN[tg][tv].length} exercices · ${WORKOUT_PLAN[tg][tv].reduce((n, e) => n + e.sets, 0)} séries</div>
         ${catchUp ? `<button class="banner-btn banner-btn-ghost" onclick="startSeance()">Rattraper ${sessionTitle(g, v)}</button>` : ''}
       </div>
       <img class="banner-img" src="img/hero/${WORKOUT_PLAN[tg][tv][0].img}.jpg" alt="" decoding="async">
@@ -858,7 +861,7 @@ function renderDashboard() {
       <div class="banner-txt">
         <div class="banner-k">${draft ? (draft.editId ? 'Modification en cours' : 'Séance en cours') : `Semaine ${v[0]} · ${rot} sur 6`}</div>
         <div class="banner-n">${sessionTitle(g, v)}</div>
-        <div class="banner-m">${WORKOUT_PLAN[g].focus?.[v] || ''}<br>${plan.length} exercices · ${nSets} séries<br>≈ ${mins} min</div>
+        <div class="banner-m">${WORKOUT_PLAN[g].focus?.[v] || ''}${sessionAbs(g, v) ? ' + abdos' : ''}<br>${plan.length} exercices · ${nSets} séries<br>≈ ${mins} min</div>
         <button class="banner-btn" onclick="startSeance()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>${draft ? 'Reprendre' : 'Démarrer'}</button>
       </div>
       <img class="banner-img" src="img/hero/${plan[0].img}.jpg" alt="" decoding="async">
@@ -885,7 +888,7 @@ function renderDashboard() {
       <div class="wk-groups">
         ${weekSessions().map(([k, vv]) => {
           const done = isSessionDone(k, vv);
-          return `<span class="pill${done ? ' pill-ink' : ''}">${done ? '✓ ' : ''}${sessionTitle(k, vv)}</span>`;
+          return `<span class="pill${done ? ' pill-ink' : ''}">${done ? '✓ ' : ''}${sessionTitle(k, vv)}${sessionAbs(k, vv) ? ' + abdos' : ''}</span>`;
         }).join('')}
       </div>
       ${streaks.overall > 1 ? `<div class="wk-streak">${streaks.overall} jours actifs d'affilée${streaks.workout > 1 ? ` · ${streaks.workout} séances de suite` : ''}</div>` : ''}
@@ -1141,7 +1144,7 @@ function renderWorkoutForm() {
     <header class="view-head">
       <div class="view-head-l">
         <button class="icon-btn" onclick="leaveSeance()" aria-label="Retour à l'accueil">${ICON_BACK}</button>
-        <div class="wk-titles"><div class="view-kicker">Semaine ${wt[0]} · séance ${rot} sur 6</div><h1 class="view-title">${sessionTitle(mg, wt)}</h1>${m.focus?.[wt] ? `<div class="wk-focus">${m.focus[wt]}</div>` : ''}</div>
+        <div class="wk-titles"><div class="view-kicker">Semaine ${wt[0]} · séance ${rot} sur 6</div><h1 class="view-title">${sessionTitle(mg, wt)}</h1>${m.focus?.[wt] ? `<div class="wk-focus">${m.focus[wt]}${absCount(exos) ? ' + abdos' : ''}</div>` : ''}</div>
       </div>
     </header>
     ${wkState.editId ? `
@@ -1163,7 +1166,7 @@ function renderWorkoutForm() {
       <div class="wk-progress-top"><span id="wk-prog-s">0 série sur ${exos.reduce((t, e) => t + e.sets, 0)}</span><b id="wk-pct">0 %</b></div>
       <span class="prog wk-prog"><i id="wk-prog-fill" style="width:0%"></i></span>
     </div>
-    <div class="ex-list">${exos.map((ex, ei) => exCard(ex, ei, mg, last, draft)).join('')}</div>
+    <div class="ex-list">${exos.map((ex, ei) => exGroupHead(exos, ei) + exCard(ex, ei, mg, last, draft)).join('')}</div>
     <button class="cancel-seance" id="cancel-seance" onclick="askCancelSeance()" ${(wkTimer.startTs || draft) ? '' : 'hidden'}>${wkState.editId ? 'Abandonner les modifications' : 'Annuler la séance'}</button>
     <div class="spacer"></div>
   `;
@@ -1182,6 +1185,14 @@ function mountExMedia(ei) {
   if (!el || !vid || el.firstChild) return;
   el.innerHTML = `<video src="${vid}" poster="${exoImg(name)}" autoplay muted loop playsinline preload="auto" aria-label="Démonstration : ${name.replace(/"/g, '')}"></video>`;
   el.firstChild.play?.().catch(() => {});
+}
+
+// Titre « Abdos » au-dessus des exercices d'abdos (et « Suite de la séance » si un autre exercice a été décalé après)
+function exGroupHead(exos, ei) {
+  const abs = i => exoMuscle(exos[i].name) === 'Abdos';
+  if (abs(ei) === (ei > 0 && abs(ei - 1))) return '';
+  let n = 0; while (exos[ei + n] && abs(ei + n)) n++;
+  return `<div class="sec-row ex-group"><h2>${n ? 'Abdos' : 'Suite de la séance'}</h2>${n ? `<span class="sec-note">${n} exercice${n > 1 ? 's' : ''}</span>` : ''}</div>`;
 }
 
 // Une carte par exercice : ligne photo + nom + progression ; l'exercice ouvert montre ses séries.
