@@ -960,7 +960,8 @@ function _tickWkTimer() {
   if (el && wkTimer.startTs) el.textContent = formatDur(Math.floor((Date.now() - wkTimer.startTs) / 1000));
 }
 function _updateTimerBtn() {
-  document.getElementById('session-timer')?.classList.toggle('paused', !!wkTimer.startTs && !wkTimer.running);
+  const btn = document.getElementById('timer-toggle-btn');
+  if (btn) btn.classList.toggle('paused', !!wkTimer.startTs && !wkTimer.running);
 }
 function toggleWkTimer() {
   if (wkTimer.running) { pauseWkTimer(); } else { startWkTimer(); }
@@ -1113,6 +1114,7 @@ function renderWorkoutForm() {
   wkState.override = Array.isArray(draft?.override) ? { key: mg + wt, exos: draft.override } : null;
   const exos = sessionExos(mg, wt);
   const last = getLastSession(mg, wt);
+  const m    = WORKOUT_PLAN[mg];
   wkState.prevExercises = last ? last.exercises : [];
   // Dernière perf de chaque exercice (par nom) : sert à colorer les séries (plus lourd / pareil / moins lourd)
   wkState.prevSets = exos.map(ex => lastSetsFor(ex.name));
@@ -1129,246 +1131,47 @@ function renderWorkoutForm() {
     }
   });
   if (wkState.openKey !== mg + wt) { wkState.openKey = mg + wt; wkState.openEx = firstOpenEx(exos); }
-  wkState.openEx = Math.min(wkState.openEx ?? 0, exos.length - 1);   // il y a toujours un exercice affiché
-  wkState.selSet = null;
+  const rot = sessionIndex(mg, wt);
 
   document.getElementById('app').innerHTML = `
-    <div class="sx" id="sx">
-      <header class="sx-h">
+    <header class="view-head">
+      <div class="view-head-l">
         <button class="icon-btn" onclick="leaveSeance()" aria-label="Retour à l'accueil">${ICON_BACK}</button>
-        <div class="sx-ti"><h1>${sessionTitle(mg, wt)}</h1><span id="sx-sub"></span></div>
-        <button class="icon-btn" onclick="openSeanceMenu()" aria-label="Exercices et options de la séance">${ICON_MORE}</button>
-        <button class="sx-end" id="sx-end"></button>
-      </header>
-      ${wkState.editId ? `<div class="sx-edit">Modification de la séance du ${formatDate(wkState.date)}</div>` : ''}
-      <div class="sx-segs" id="wk-progress" role="progressbar" aria-label="Progression de la séance" aria-valuemin="0" aria-valuemax="100">
-        ${exos.map((ex, ei) => `<button onclick="openEx(${ei})" aria-label="${ex.name.replace(/"/g, '')}"><span><i id="ex-prog-${ei}"></i></span></button>`).join('')}
+        <div class="wk-titles"><div class="view-kicker">Semaine ${wt[0]} · séance ${rot} sur 6</div><h1 class="view-title">${sessionTitle(mg, wt)}</h1>${m.focus?.[wt] ? `<div class="wk-focus">${m.focus[wt]}</div>` : ''}</div>
       </div>
-      <div class="sx-pager" id="sx-pager" onscroll="onSxScroll()">${exos.map((ex, ei) => sxPage(ex, ei, mg)).join('')}</div>
-      <div class="sx-panel">
-        <div class="sx-sets" id="sx-sets"></div>
-        <div class="sx-mid" id="sx-steps">
-          ${sxStepper('w', 'kg', 'decimal', 'le poids')}${sxStepper('r', 'reps', 'numeric', 'les répétitions')}
-        </div>
-        <div class="sx-mid sx-feel" id="sx-feel" role="group" aria-label="Ressenti" hidden></div>
-        <div class="sx-act" id="sx-act">
-          <button class="sx-ok" id="sx-ok" onclick="sxMain()"><i id="sx-fill"></i><span id="sx-okt"></span></button>
-          <button class="sx-more" id="sx-more" onclick="sxSecond()"></button>
-        </div>
-      </div>
-      <!-- Valeurs de toutes les séries : lues par le brouillon, les records et l'enregistrement -->
-      <div hidden>
-        <input type="date" id="wk-date" value="${wkState.date}">
-        ${exos.map((ex, ei) => sxData(ex, ei, mg, draft)).join('')}
-      </div>
+    </header>
+    ${wkState.editId ? `
+    <div class="edit-banner">
+      <b>Modification de la séance du ${formatDate(wkState.date)}</b>
+      <span>Corrige ou complète les séries, valide-les (✓), puis touche « Enregistrer ». L'ancienne version est remplacée.</span>
+    </div>` : chipRow(SEANCE_CHIPS, mg, 'setSeanceGroup')}
+    <div class="wk-meta">
+      <label class="date-chip">${ICON_CAL}<input type="date" id="wk-date" value="${wkState.date}" max="${todayStr()}" aria-label="Date de la séance" onchange="wkState.date=this.value||todayStr();saveWkDraft()"></label>
+      <span class="wk-ref">${last ? `Réf. ${fmtVol(last.totalVolume)} kg <span id="session-delta"></span>` : 'Première fois'}</span>
     </div>
+    ${notifPermission() === 'default' && !localStorage.getItem('notif-hint-off') ? `
+    <div class="notif-hint" id="notif-hint">
+      <span>Sois prévenu si tu quittes l'app sans enregistrer ta séance.</span>
+      <button class="btn btn-primary btn-sm btn-inline" onclick="askNotifPermission()">Activer</button>
+      <button class="notif-hint-x" onclick="localStorage.setItem('notif-hint-off','1');document.getElementById('notif-hint')?.remove()" aria-label="Masquer">×</button>
+    </div>` : ''}
+    <div class="wk-progress" id="wk-progress" role="progressbar" aria-label="Progression de la séance" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="wk-progress-top"><span id="wk-prog-s">0 série sur ${exos.reduce((t, e) => t + e.sets, 0)}</span><b id="wk-pct">0 %</b></div>
+      <span class="prog wk-prog"><i id="wk-prog-fill" style="width:0%"></i></span>
+    </div>
+    <div class="ex-list">${exos.map((ex, ei) => exCard(ex, ei, mg, last, draft)).join('')}</div>
+    <button class="cancel-seance" id="cancel-seance" onclick="askCancelSeance()" ${(wkTimer.startTs || draft) ? '' : 'hidden'}>${wkState.editId ? 'Abandonner les modifications' : 'Annuler la séance'}</button>
+    <div class="spacer"></div>
   `;
   mountRunbar();
-  bindSteppers();
   updateVols();
-  sxAlign();
   mountExMedia(wkState.openEx);
 }
 
-// ── Écran de séance : un exercice par page, commandes communes sous le pouce ──────────────
-function kgTxt(v) { return String(v).replace('.', ','); }
-
-function sxStepper(k, unit, mode, lbl) {
-  return `<div class="sx-st" id="sx-st-${k}">
-    <button data-k="${k}" data-d="-1" aria-label="Diminuer ${lbl}">−</button>
-    <label><input id="sx-${k}" type="text" inputmode="${mode}" autocomplete="off" aria-label="Modifier ${lbl}" onfocus="this.select()" onchange="sxTyped('${k}', this)" onkeydown="if(event.key==='Enter')this.blur()"><small>${unit}</small></label>
-    <button data-k="${k}" data-d="1" aria-label="Augmenter ${lbl}">+</button>
-  </div>`;
-}
-
-function sxPage(ex, ei, mg) {
-  const name = ex.name, prevEx = lastExFor(name), hint = progressionHint(mg, ex, prevEx);
-  // Séries réellement faites la dernière fois (les séries non validées sont enregistrées à 0)
-  const prev = (prevEx?.sets || []).filter(s => setDone(s, name));
-  const free = isFree(name), wt = w => free ? topFmt({ w: +w, bw: true }) : `${kgTxt(w)} kg`;
-  const same = prev.every(s => +s.weight === +prev[0].weight);
-  const last = !prev.length ? 'Première fois sur cet exercice'
-    : `Dernière fois ${same ? `${wt(prev[0].weight)} × ${prev.map(s => s.reps).join(', ')}` : prev.map(s => `${free ? wt(s.weight) : kgTxt(s.weight)} × ${s.reps}`).join(', ')}${prevEx.feel ? `, ${FEEL_LBL[prevEx.feel].toLowerCase()}` : ''}`;
-  const aim = hint?.inc ? `Monte à ${wt(hint.weight)}` : hint ? 'Garde la même charge' : `Vise ${ex.reps.replace('-', ' à ')} reps`;
-  const note = exoNote(name).replace(/</g, '&lt;');
-  return `
-  <article class="sx-ex" id="ex-${ei}">
-    <div class="sx-fig">
-      ${exoImg(name) ? `<img src="${exoImg(name)}" alt="" decoding="async">` : ICON_DUMBBELL}
-      <div class="ex-media" id="ex-media-${ei}"></div>
-      <div class="sx-tools">
-        <button class="icon-btn" onclick="openExChange(${ei})" aria-label="Changer ou décaler l'exercice">${ICON_SWAP}</button>
-        <button class="icon-btn" onclick="openExNote(${ei})" aria-label="Réglages de l'exercice">${ICON_PEN}</button>
-      </div>
-    </div>
-    <h2>${name}</h2>
-    <p>${last}</p>
-    <p><b${hint?.inc ? ' class="go"' : ''}>${aim}</b>, repos ${ex.rest}</p>
-    <p class="sx-note" id="sx-note-${ei}"${note ? '' : ' hidden'}>${note}</p>
-  </article>`;
-}
-
-function sxData(ex, ei, mg, draft) {
-  const prevEx = lastExFor(ex.name), prevSets = prevEx?.sets || [], hint = progressionHint(mg, ex, prevEx);
-  return Array.from({ length: ex.sets }, (_, si) => {
-    const pv = prevSets[si]?.reps > 0 ? prevSets[si] : prevSets.filter(s => s.reps > 0).at(-1) || {};
-    const dv = draft?.inputs?.[`${ei}-${si}`], w = hint ? hint.weight : pv.weight || (isFree(ex.name) ? 0 : ''), r = pv.reps || '';
-    return `<div id="set-row-${ei}-${si}"><input id="w-${ei}-${si}" value="${dv?.w ?? ''}" placeholder="${w}" data-b="${w}"><input id="r-${ei}-${si}" value="${dv?.r ?? ''}" placeholder="${r}" data-b="${r}"></div>`;
-  }).join('');
-}
-const sxEl = (k, ei, si) => document.getElementById(`${k}-${ei}-${si}`);
-// Valeur affichée d'une série : saisie, sinon proposition
-function sxVal(k, ei, si) { const el = sxEl(k, ei, si); return el ? (el.value || el.placeholder) : ''; }
-
-// Proposition des séries suivantes : la dernière fois, sauf si tu as changé la charge en cours de route
-function sxSuggest(ei) {
-  let w = '', r = '';
-  for (let si = 0; si < exSetCount(ei); si++) {
-    const we = sxEl('w', ei, si), re = sxEl('r', ei, si); if (!we || !re) return;
-    we.placeholder = w || we.dataset.b;
-    re.placeholder = re.dataset.b || r;
-    if (we.value && we.value !== we.dataset.b) w = we.value;
-    if (re.value) r = re.value;
-  }
-}
-
-// Série affichée : celle touchée, sinon la première pas validée (null = exercice terminé)
-function sxCurSet() {
-  const ei = wkState.openEx, n = exSetCount(ei);
-  if (wkState.selSet != null && wkState.selSet < n) return wkState.selSet;
-  for (let si = 0; si < n; si++) if (!wkState.doneSets[`${ei}-${si}`]) return si;
-  return null;
-}
-function sxSelect(si) { wkState.selSet = si; haptic([4]); sxDraw(); }
-
-function sxWrite(k, v, dir) {
-  const ei = wkState.openEx, si = sxCurSet(); if (si == null) return;
-  sxEl(k, ei, si).value = v;
-  updateVols();
-  const el = document.getElementById(`sx-${k}`);
-  if (dir && el) { el.classList.remove('pop'); el.style.setProperty('--dy', `${dir * 14}px`); void el.offsetWidth; el.classList.add('pop'); }
-}
-function sxStep(k, dir) {
-  const ei = wkState.openEx, si = sxCurSet(); if (si == null) return;
-  const v = parseFloat(sxVal(k, ei, si)) || 0;
-  const light = k === 'w' && (dir > 0 ? v > 0 && v < 10 : v <= 10);          // petites charges : au kilo près
-  const nv = Math.max(k === 'r' ? 1 : 0, Math.round((v + dir * (k === 'r' || light ? 1 : 2.5)) * 100) / 100);
-  if (nv !== v) { haptic([4]); sxWrite(k, nv, dir); }
-}
-function sxTyped(k, el) {
-  const v = parseFloat(el.value.replace(',', '.'));
-  if (v > 0 || (v === 0 && k === 'w' && isFree(curExos()[wkState.openEx].name))) sxWrite(k, k === 'r' ? Math.round(v) : v); else sxDraw(true);
-}
-// Un appui = un pas ; appui long = défilement rapide
-function bindSteppers() {
-  document.querySelectorAll('.sx-st button').forEach(b => {
-    let t = null;
-    const stop = () => { clearTimeout(t); t = null; };
-    b.addEventListener('pointerdown', e => {
-      if (e.button > 0) return;
-      e.preventDefault(); document.activeElement?.blur?.(); stop();
-      let n = 0;
-      const run = () => { if (!b.isConnected) return stop(); sxStep(b.dataset.k, +b.dataset.d); t = setTimeout(run, n++ ? 90 : 420); };
-      run();
-    });
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
-    b.addEventListener('contextmenu', e => e.preventDefault());
-    b.addEventListener('click', e => { if (!e.detail) sxStep(b.dataset.k, +b.dataset.d); });   // clavier / VoiceOver
-  });
-}
-
-function sxDraw(force) {
-  if (!document.getElementById('sx')) return;
-  const exos = curExos(), ei = wkState.openEx, ex = exos[ei], si = sxCurSet(), fin = si == null, free = isFree(ex.name);
-  const sets = document.getElementById('sx-sets');
-  sets.innerHTML = Array.from({ length: ex.sets }, (_, i) => {
-    const done = wkState.doneSets[`${ei}-${i}`], pr = document.getElementById(`set-row-${ei}-${i}`)?.classList.contains('pr');
-    return `<button class="${done ? `done t-${setTone(ei, i) || 'up'}` : ''}${i === si ? ' on' : ''}" onclick="sxSelect(${i})" aria-label="Série ${i + 1}${done ? ' validée' : ''}${pr ? ', record' : ''}"${i === si ? ' aria-current="true"' : ''}>${
-      done ? `<b>${free ? (+sxVal('w', ei, i) ? `+${kgTxt(sxVal('w', ei, i))} kg` : 'Corps') : `${kgTxt(sxVal('w', ei, i))} kg`}</b><small>${sxVal('r', ei, i)} reps</small>` : `Série ${i + 1}`}${pr ? '<i aria-hidden="true">🏆</i>' : ''}</button>`;
-  }).join('');
-  document.querySelectorAll('#wk-progress button').forEach((b, i) => b.classList.toggle('on', i === ei));
-  document.getElementById('sx-steps').hidden = fin;
-  const fe = document.getElementById('sx-feel'); fe.hidden = !fin;
-  if (fin) {
-    const f = wkState.feel?.[ex.name];
-    fe.innerHTML = `<span>Comment c'était ?</span>${FEELS.map(([k, l]) => `<button class="f-${k}${f === k ? ' on' : ''}" aria-pressed="${f === k}" onclick="setFeel(${ei},'${k}')">${l}</button>`).join('')}`;
-  } else {
-    ['w', 'r'].forEach(k => {
-      const el = document.getElementById(`sx-${k}`);
-      if (el && (force || document.activeElement !== el)) el.value = kgTxt(sxVal(k, ei, si)) || '–';
-    });
-    document.querySelector('#sx-st-w small').textContent = free ? 'kg lest' : 'kg';
-    // Couleur vs la dernière fois, visible dès le réglage du poids
-    const tone = sxEl('w', ei, si).value ? setTone(ei, si) : null;
-    document.getElementById('sx-st-w').className = `sx-st${tone ? ` t-${tone}` : ''}`;
-  }
-  sxHead(); sxBtn();
-}
-
-function sxHead() {
-  const sub = document.getElementById('sx-sub'), end = document.getElementById('sx-end'); if (!sub || !end) return;
-  const p = seanceProgress(), started = !!wkTimer.startTs || p.done > 0;
-  document.getElementById('wk-progress')?.setAttribute('aria-valuenow', p.pct);
-  sub.innerHTML = `${p.done}/${p.total} séries${wkState.editId || !wkTimer.startTs ? '' : ` · <b id="session-timer"${wkTimer.running ? '' : ' class="paused"'}>${formatDur(Math.floor((Date.now() - wkTimer.startTs) / 1000))}</b>`}`;
-  end.textContent = wkState.editId ? 'Enregistrer' : started ? 'Terminer' : 'Démarrer';
-  end.onclick = started || wkState.editId ? askFinishSeance : () => { startWkTimer(); sxHead(); };
-}
-
-// Bouton principal : valider, puis minuteur de repos, puis exercice suivant
-function sxBtn() {
-  const t = document.getElementById('sx-okt'), more = document.getElementById('sx-more'); if (!t) return;
-  const ei = wkState.openEx, si = sxCurSet(), rest = timerState.active, left = rest ? formatTimerTime(restRemaining()) : '';
-  let label, second = '';
-  if (wkState.selSet != null && wkState.doneSets[`${ei}-${si}`]) { label = 'OK, continuer'; second = 'Dévalider'; }
-  else if (firstOpenEx() === null) label = wkState.editId ? 'Enregistrer la séance' : 'Terminer la séance';
-  else if (si == null) { label = `Exercice suivant${rest ? ` · ${left}` : ''}`; if (rest) second = '+30 s'; }
-  else if (rest) { label = `Repos ${left} · passer`; second = '+30 s'; }
-  else label = `Valider la série ${si + 1}`;
-  if (t.textContent !== label) t.textContent = label;
-  if (second) more.textContent = second;
-  document.getElementById('sx-act').classList.toggle('two', !!second);
-  more.tabIndex = second ? 0 : -1;
-  document.getElementById('sx-fill').style.transform = `scaleX(${rest ? Math.max(0, (timerState.endTs - Date.now()) / 1000 / timerState.total).toFixed(4) : 0})`;
-}
-let _sxTap = 0;
-function sxMain() {
-  if (Date.now() - _sxTap < 350) return;      // double appui involontaire
-  _sxTap = Date.now();
-  document.activeElement?.blur?.();
-  const ei = wkState.openEx, si = sxCurSet();
-  if (wkState.selSet != null && wkState.doneSets[`${ei}-${si}`]) { wkState.selSet = null; sxDraw(); return; }
-  const next = firstOpenEx();
-  if (next === null) { askFinishSeance(); return; }
-  if (si == null) { openEx(sxNextEx()); return; }
-  if (timerState.active) { stopTimer(); haptic([4]); return; }
-  validateSet(ei, si);
-}
-function sxSecond() {
-  const ei = wkState.openEx, si = sxCurSet();
-  if (wkState.selSet != null && wkState.doneSets[`${ei}-${si}`]) validateSet(ei, si);   // retire le ✓, la série reste affichée
-  else addRest(30);
-}
-// Exercice à faire ensuite : le prochain pas terminé après celui-ci, sinon le premier restant
-function sxNextEx() {
-  const exos = curExos(), after = exos.findIndex((_, i) => i > wkState.openEx && !exIsDone(i, exos));
-  return after === -1 ? firstOpenEx(exos) : after;
-}
-
-function sxAlign() { const p = document.getElementById('sx-pager'); if (p) p.scrollLeft = wkState.openEx * p.clientWidth; }
-window.addEventListener('resize', sxAlign);
-let _sxScroll = null;
-function onSxScroll() {
-  clearTimeout(_sxScroll);
-  _sxScroll = setTimeout(() => {
-    const p = document.getElementById('sx-pager'); if (!p?.clientWidth) return;
-    const i = Math.round(p.scrollLeft / p.clientWidth);
-    if (i !== wkState.openEx && curExos()[i]) { wkState.openEx = i; wkState.selSet = null; mountExMedia(i); sxDraw(); }
-  }, 80);
-}
-
-// Animation de l'exercice affiché (une seule vidéo à la fois : légère pour le téléphone)
+// Animation de l'exercice ouvert (une seule vidéo à la fois : légère pour le téléphone)
 function mountExMedia(ei) {
   document.querySelectorAll('.ex-media').forEach(el => { if (el.id !== `ex-media-${ei}`) el.innerHTML = ''; });
+  if (ei == null) return;
   const el = document.getElementById(`ex-media-${ei}`);
   const name = curExos()[ei]?.name;
   const vid = exoVideo(name);
@@ -1377,46 +1180,73 @@ function mountExMedia(ei) {
   el.firstChild.play?.().catch(() => {});
 }
 
-// Réglages de l'exercice (siège, poulie, prise), gardés de séance en séance
-function openExNote(ei) {
-  const name = curExos()[ei]?.name; if (!name) return;
+// Une carte par exercice : ligne photo + nom + progression ; l'exercice ouvert montre ses séries.
+// Toutes les séries restent dans le DOM (brouillon, volumes et enregistrement les lisent).
+function exCard(ex, ei, mg, last, draft) {
+  const name = ex.name;
+  const open = wkState.openEx === ei;
+  const prevEx = lastExFor(name);
+  const prevSets = prevEx?.sets || [];
+  const hint = progressionHint(mg, ex, prevEx);
+  const feel = wkState.feel?.[name] || '';
   const safe = name.replace(/'/g, "\\'");
-  showModal(`
-    <div class="modal-head"><div><div class="modal-title">Réglages</div><div class="modal-sub">${name}</div></div><button class="modal-close" onclick="closeModal()" aria-label="Fermer">×</button></div>
-    <label class="ex-note"><input type="text" maxlength="120" value="${exoNote(name).replace(/"/g, '&quot;')}" placeholder="Siège, poulie, prise…" aria-label="Réglages pour ${name.replace(/"/g, '')}" oninput="setExoNote('${safe}', this.value);sxNoteShown(${ei})"></label>
-    <p class="meas-hint">Gardé pour toutes tes prochaines séances.</p>
-    <button class="btn btn-primary" onclick="closeModal()">OK</button>
-    <button class="btn btn-ghost mt-8" onclick="copyExName(this,'${safe}')">Copier le nom de l'exercice</button>
-  `);
-}
-function sxNoteShown(ei) {
-  const el = document.getElementById(`sx-note-${ei}`), t = exoNote(curExos()[ei]?.name || '');
-  if (el) { el.textContent = t; el.hidden = !t; }
-}
-
-// Menu de la séance : tous les exercices, changer de séance, date, chrono, annuler
-function openSeanceMenu() {
-  const exos = curExos(), mg = wkState.muscleGroup, last = getLastSession(mg, wkState.weekType);
-  const busy = wkTimer.startTs || Object.values(wkState.doneSets).some(Boolean);
-  showModal(`
-    <div class="modal-head"><div><div class="modal-title">${sessionTitle(mg, wkState.weekType)}</div><div class="modal-sub">Semaine ${wkState.weekType[0]}, séance ${sessionIndex(mg, wkState.weekType)} sur 6</div></div><button class="modal-close" onclick="closeModal()" aria-label="Fermer">×</button></div>
-    <div class="sx-list">${exos.map((ex, ei) => {
-      const n = Array.from({ length: ex.sets }, (_, si) => wkState.doneSets[`${ei}-${si}`]).filter(Boolean).length;
-      return `<button class="${ei === wkState.openEx ? 'on' : ''}" onclick="closeModal();openEx(${ei})">${exoThumbHTML(ex.name)}<span><b>${ex.name}</b><small>${n === ex.sets ? 'Terminé' : n ? `${n} sur ${ex.sets} séries` : `${ex.sets} × ${ex.reps}`}${ex.replaced ? ', remplaçant' : ''}</small></span>${n === ex.sets ? `<i>${ICON_CHECK}</i>` : ''}</button>`;
-    }).join('')}</div>
-    <p class="meas-hint">${fmtVol(wkState.total || 0)} kg soulevés${last ? `, ${fmtVol(last.totalVolume)} kg la dernière fois` : ''}</p>
-    ${wkState.editId ? '' : `<div class="sx-lbl">Changer de séance</div>${chipRow(SEANCE_CHIPS, mg, 'sxPickSeance')}`}
-    <label class="ed-date"><span>Date de la séance</span><input type="date" class="form-inp" value="${wkState.date}" max="${todayStr()}" onchange="sxSetDate(this.value)"></label>
-    ${notifPermission() === 'default' ? `<button class="btn btn-ghost mt-8" onclick="closeModal();askNotifPermission()">Me prévenir si j'oublie d'enregistrer</button>` : ''}
-    ${wkTimer.startTs && !wkState.editId ? `<button class="btn btn-ghost mt-8" onclick="toggleWkTimer();closeModal();sxHead()">${wkTimer.running ? 'Mettre le chrono en pause' : 'Relancer le chrono'}</button>` : ''}
-    ${busy || wkState.editId ? `<button class="btn btn-danger mt-8" onclick="askCancelSeance()">${wkState.editId ? 'Abandonner les modifications' : 'Annuler la séance'}</button>` : ''}
-  `);
-}
-function sxPickSeance(k) { closeModal(); setSeanceGroup(k); }
-function sxSetDate(v) {
-  wkState.date = v && v <= todayStr() ? v : todayStr();
-  const el = document.getElementById('wk-date'); if (el) el.value = wkState.date;
-  saveWkDraft();
+  // Séries réellement faites la dernière fois (les séries non validées sont enregistrées à 0)
+  const free = isFree(name), wt = w => free ? topFmt({ w: +w || 0, bw: true }) : `${kgTxt(w)} kg`;
+  const prevDone = prevSets.filter(s => setDone(s, name));
+  const lastTxt = prevDone.length
+    ? (prevDone.every(s => +s.weight === +prevDone[0].weight)
+        ? `Dernière fois : ${wt(prevDone[0].weight)} × ${prevDone.map(s => s.reps).join(', ')}`
+        : `Dernière fois : ${prevDone.map(s => `${free ? wt(s.weight) : kgTxt(s.weight)}×${s.reps}`).join(' · ')}`)
+      + (prevEx?.feel ? ` · ${FEEL_LBL[prevEx.feel]}` : '')
+    : '';
+  const pr = (S.prs || {})[name]?.date === todayStr();
+  return `
+  <article class="ex-card${open ? ' open' : ''}" id="ex-${ei}">
+    <button class="ex-row" onclick="openEx(${ei})" aria-expanded="${open}">
+      ${exoThumbHTML(name)}
+      <span class="ex-row-b">
+        <span class="ex-row-t">${name}${pr ? ' <span class="pr-badge" aria-label="Record du jour">🏆</span>' : ''}</span>
+        <span class="ex-row-s" id="ex-sub-${ei}">${ex.sets} × ${ex.reps} · repos ${ex.rest}</span>
+        <span class="prog"><i id="ex-prog-${ei}" style="width:0%"></i></span>
+      </span>
+    </button>
+    <div class="ex-body">
+      <div class="ex-media" id="ex-media-${ei}"></div>
+      <div class="ex-tools">
+        <span class="pill">${ex.sets} × ${ex.reps}</span>
+        <span class="pill">Repos ${ex.rest}</span>
+        ${hint ? (hint.inc
+          ? `<span class="pill pill-ink">+${String(hint.inc).replace('.', ',')} kg conseillé${hint.feel === 'easy' ? ' · facile' : ''}</span>`
+          : `<span class="pill">Même charge · dur la dernière fois</span>`) : ''}
+        ${ex.replaced ? `<span class="pill" title="Remplace ${ex.replaced.replace(/"/g, '')}">Remplaçant</span>` : ''}
+      </div>
+      <div class="ex-last"><span>${lastTxt || 'Première fois sur cet exercice'}</span>
+        <span class="ex-last-btns">
+          <button class="tool-chip" onclick="openExChange(${ei})" aria-label="Remplacer ou décaler l'exercice">${ICON_SWAP}Changer</button>
+          <button class="tool-btn" onclick="copyExName(this,'${safe}')" aria-label="Copier le nom de l'exercice">${ICON_COPY}</button>
+        </span></div>
+      <label class="ex-note"><span aria-hidden="true">✎</span><input type="text" maxlength="120" value="${exoNote(name).replace(/"/g, '&quot;')}" placeholder="Réglages : siège, poulie, prise…" aria-label="Réglages pour ${name.replace(/"/g, '')}" oninput="setExoNote('${safe}', this.value)"></label>
+      ${Array.from({ length: ex.sets }, (_, si) => {
+        const pv = prevSets[si] || prevSets[prevSets.length - 1] || {};
+        const dv = draft?.inputs?.[`${ei}-${si}`];
+        const onIn = si === 0 ? `autoFillFromS1(${ei})` : 'updateVols()';
+        return `
+        <div class="set-card" id="set-row-${ei}-${si}">
+          <span class="set-n"><span class="set-n-l">Série </span>${si + 1}</span>
+          <label class="fld"><input type="number" class="set-input" inputmode="decimal" step="0.5" id="w-${ei}-${si}"
+            value="${dv?.w ?? ''}" placeholder="${hint ? hint.weight : (pv.weight || (free ? 0 : ''))}" aria-label="Poids série ${si + 1}" oninput="${onIn}"><small>${free ? 'lest' : 'kg'}</small></label>
+          <label class="fld"><input type="number" class="set-input" inputmode="numeric" step="1" id="r-${ei}-${si}"
+            value="${dv?.r ?? ''}" placeholder="${pv.reps || ''}" aria-label="Reps série ${si + 1}" oninput="${onIn}"><small>reps</small></label>
+          <button class="set-ok" id="chk-${ei}-${si}" onclick="validateSet(${ei},${si})" aria-pressed="false" aria-label="Valider la série ${si + 1}">${ICON_CHECK}</button>
+        </div>`;
+      }).join('')}
+      <button class="ex-s1" onclick="copyFirstSet(${ei})">Recopier la série 1 sur les suivantes</button>
+    </div>
+    <div class="ex-feel" id="ex-feel-${ei}" role="group" aria-label="Ressenti sur ${name.replace(/"/g, '')}" hidden>
+      <span class="ex-feel-l">Ressenti</span>
+      ${FEELS.map(([k, l]) => `<button class="feel-btn f-${k}${feel === k ? ' on' : ''}" aria-pressed="${feel === k}" onclick="setFeel(${ei},'${k}')">${l}</button>`).join('')}
+    </div>
+  </article>`;
 }
 
 // ── Changer d'exercice en pleine séance : « faire plus tard » ou remplaçant pour le même muscle
@@ -1472,6 +1302,7 @@ function applySessionChange(newExos, map, openIdx) {
   wkState.openKey = mg + wt;
   wkState.openEx = openIdx;
   renderWorkoutForm();
+  if (openIdx != null) setTimeout(() => document.getElementById(`ex-${openIdx}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
 }
 function postponeExercise(ei) {
   const exos = sessionExos();
@@ -1518,14 +1349,21 @@ function firstOpenEx(exos = curExos()) {
   return i === -1 ? null : i;
 }
 
-// Affiche un exercice (glissement jusqu'à sa page)
-function openEx(ei) {
-  if (ei == null || !curExos()[ei]) return;
-  wkState.openEx = ei; wkState.selSet = null;
-  const p = document.getElementById('sx-pager');
-  if (p) p.scrollTo({ left: ei * p.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  mountExMedia(ei);
-  sxDraw();
+function openEx(ei, force = false) {
+  const same = wkState.openEx === ei && !force;
+  document.querySelectorAll('.ex-card.open').forEach(c => {
+    c.classList.remove('open');
+    c.querySelector('.ex-row')?.setAttribute('aria-expanded', 'false');
+  });
+  wkState.openEx = same ? null : ei;
+  mountExMedia(wkState.openEx);
+  if (!same) {
+    const card = document.getElementById(`ex-${ei}`);
+    card?.classList.add('open');
+    card?.querySelector('.ex-row')?.setAttribute('aria-expanded', 'true');
+    setTimeout(() => card?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+  }
+  refreshSetStates();
 }
 
 // Changer de groupe ou de variante efface la saisie d'une séance commencée : on demande d'abord.
@@ -1551,8 +1389,23 @@ function setWorkoutMuscle(k) {
 
 function exSetCount(ei) { return curExos()[ei]?.sets || 0; }
 
+// Saisir la série 1 recopie ses valeurs sur les séries suivantes pas encore faites
+function autoFillFromS1(ei) {
+  const w0 = document.getElementById(`w-${ei}-0`)?.value || '';
+  const r0 = document.getElementById(`r-${ei}-0`)?.value || '';
+  for (let si = 1; si < exSetCount(ei); si++) {
+    if (wkState.doneSets[`${ei}-${si}`]) continue;
+    const we = document.getElementById(`w-${ei}-${si}`);
+    const re = document.getElementById(`r-${ei}-${si}`);
+    if (we) we.value = w0;
+    if (re) re.value = r0;
+  }
+  updateVols();
+}
+function copyFirstSet(ei) { autoFillFromS1(ei); haptic([4]); }
+
 // ✓ : valide la série (en reprenant la valeur proposée en gris si le champ est vide),
-// lance le repos. Exercice terminé : l'écran demande le ressenti, puis on passe au suivant.
+// lance le repos de l'exercice, puis ouvre l'exercice suivant quand toutes ses séries sont faites.
 function validateSet(ei, si) {
   const key = `${ei}-${si}`;
   const exos = curExos();
@@ -1561,10 +1414,9 @@ function validateSet(ei, si) {
   const re = document.getElementById(`r-${ei}-${si}`);
   if (!we.value && we.placeholder) we.value = we.placeholder;
   if (!re.value && re.placeholder) re.value = re.placeholder;
-  if (!(parseFloat(we.value) > 0) && !(isFree(exos[ei].name) && parseFloat(we.value) === 0)) { document.getElementById('sx-w')?.focus(); showToast('Entre le poids de la série'); return; }
-  if (!(parseInt(re.value) > 0))   { document.getElementById('sx-r')?.focus(); showToast('Entre le nombre de reps'); return; }
+  if (!(parseFloat(we.value) > 0) && !(isFree(exos[ei].name) && parseFloat(we.value) === 0)) { we.focus(); showToast('Entre le poids de la série'); return; }
+  if (!(parseInt(re.value) > 0))   { re.focus(); showToast('Entre le nombre de reps'); return; }
   wkState.doneSets[key] = true;
-  wkState.selSet = null;
   haptic([10, 20, 10]);
   if (!wkTimer.startTs && !wkState.editId) startWkTimer();
   updateVols();
@@ -1575,6 +1427,7 @@ function validateSet(ei, si) {
   const next = firstOpenEx(exos);
   if (next === null) { stopTimer(); showToast(wkState.editId ? 'Tout est validé · tu peux enregistrer' : 'Séance complète · tu peux terminer'); return; }
   if (!wkState.editId) startRestTimer(restSeconds(exos[ei].rest));
+  if (exIsDone(ei, exos)) setTimeout(() => openEx(next, true), 350);
 }
 
 function setFeel(ei, k) {
@@ -1582,10 +1435,11 @@ function setFeel(ei, k) {
   wkState.feel = wkState.feel || {};
   wkState.feel[name] = wkState.feel[name] === k ? '' : k;   // 2e appui : on retire
   if (!wkState.feel[name]) delete wkState.feel[name];
-  sxDraw();
+  document.querySelectorAll(`#ex-feel-${ei} .feel-btn`).forEach(b => {
+    const on = b.classList.contains(`f-${wkState.feel[name]}`);
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+  });
   haptic([6]); saveWkDraft();
-  // Un seul geste : le ressenti choisi, on passe à l'exercice suivant
-  if (wkState.feel[name] && firstOpenEx() !== null) setTimeout(() => { if (wkState.openEx === ei) openEx(sxNextEx()); }, 320);
 }
 
 function copyExName(btn, name) {
@@ -1616,14 +1470,51 @@ function updateVols() {
     total += ev;
     const bar = document.getElementById(`ex-prog-${ei}`);
     if (bar) bar.style.width = `${(done / ex.sets * 100).toFixed(1)}%`;
+    const fe = document.getElementById(`ex-feel-${ei}`);
+    if (fe) fe.hidden = done !== ex.sets;
+    const sub = document.getElementById(`ex-sub-${ei}`);
+    if (sub) sub.textContent = done === ex.sets ? `${ex.sets} séries · ${fmtVol(ev)} kg · fait`
+      : done ? `${done} sur ${ex.sets} séries · ${fmtVol(ev)} kg`
+      : `${ex.sets} × ${ex.reps} · repos ${ex.rest}`;
   });
   wkState.total = total;
-  exos.forEach((_, ei) => sxSuggest(ei));
+  const cb = document.getElementById('cancel-seance');
+  if (cb) cb.hidden = !(wkTimer.startTs || Object.values(wkState.doneSets).some(Boolean));
+  const te = document.getElementById('session-total');
+  if (te) te.textContent = fmtVol(total);
+  const pe = document.getElementById('rb-prog');
+  if (pe) pe.textContent = seanceProgressLabel();
+  updateSeanceProgress();
+  const last = getLastSession(wkState.muscleGroup, wkState.weekType);
+  const de = document.getElementById('session-delta');
+  if (de) de.textContent = (last && total > 0) ? `· ${total >= last.totalVolume ? '+' : '−'}${Math.abs((total - last.totalVolume) / last.totalVolume * 100).toFixed(0)} %` : '';
   refreshSetStates();
   saveWkDraft();
 }
 
-function refreshSetStates() { markRecords(); sxDraw(); }
+// Séries faites (fond gris + ✓ noir) et série en cours (contour noir) de l'exercice ouvert
+function refreshSetStates() {
+  curExos().forEach((ex, ei) => {
+    let curFound = false;
+    for (let si = 0; si < ex.sets; si++) {
+      const row = document.getElementById(`set-row-${ei}-${si}`);
+      if (!row) continue;
+      const done = !!wkState.doneSets[`${ei}-${si}`];
+      const cur = !done && !curFound && wkState.openEx === ei;
+      if (cur) curFound = true;
+      row.classList.toggle('done', done);
+      row.classList.toggle('cur', cur);
+      document.getElementById(`chk-${ei}-${si}`)?.setAttribute('aria-pressed', String(done));
+      // Couleur de la série vs la dernière fois : vert = plus lourd (ou pas de référence), orange = même poids, rouge = moins lourd.
+      // Rouge et orange s'affichent dès la saisie (contour du champ poids) ; la série validée prend la couleur pleine.
+      const tone = setTone(ei, si);
+      ['t-up', 't-same', 't-down'].forEach(c => row.classList.toggle(c, (tone || 'up') === c.slice(2) && (done || !!tone)));
+      const wf = document.getElementById(`w-${ei}-${si}`)?.closest('.fld');
+      if (wf) ['t-up', 't-same', 't-down'].forEach(c => wf.classList.toggle(c, !done && tone === c.slice(2)));
+    }
+  });
+  markRecords();
+}
 
 function setTone(ei, si) {
   const raw = document.getElementById(`w-${ei}-${si}`)?.value, w = parseFloat(raw) || 0;
@@ -1669,10 +1560,75 @@ function markRecords() {
   });
 }
 
-// Le chrono, le repos et « Terminer » vivent dans l'écran de séance (plus de barre flottante séparée)
-function mountRunbar()   { document.body.classList.add('in-seance'); }
-function unmountRunbar() { document.body.classList.remove('in-seance'); }
-function renderRunbar()  { sxHead(); sxBtn(); }
+function seanceProgressLabel() {
+  const p = seanceProgress();
+  return `${p.pct} % · ${p.done}/${p.total} séries`;
+}
+function updateSeanceProgress() {
+  const p = seanceProgress();
+  const fill = document.getElementById('wk-prog-fill');
+  if (!fill) return;
+  fill.style.width = `${p.pct}%`;
+  document.getElementById('wk-pct').textContent = `${p.pct} %`;
+  document.getElementById('wk-prog-s').textContent = p.done === p.total ? 'Toutes les séries sont faites' : `${p.done} série${p.done > 1 ? 's' : ''} sur ${p.total}`;
+  const box = document.getElementById('wk-progress');
+  box.setAttribute('aria-valuenow', p.pct);
+  box.classList.toggle('full', p.pct === 100);
+}
+
+// ── Barre de séance : posée au-dessus de la barre d'onglets pendant la muscu (chrono, repos, Terminer)
+function mountRunbar() {
+  document.body.classList.add('in-seance');
+  let bar = document.getElementById('runbar');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'runbar'; bar.className = 'runbar';
+    document.body.appendChild(bar);
+  }
+  renderRunbar();
+}
+function unmountRunbar() {
+  document.body.classList.remove('in-seance');
+  document.getElementById('runbar')?.remove();
+}
+function renderRunbar() {
+  const cb = document.getElementById('cancel-seance');
+  if (cb) cb.hidden = !(wkTimer.startTs || Object.values(wkState.doneSets || {}).some(Boolean));
+  const bar = document.getElementById('runbar');
+  if (!bar) return;
+  if (timerState.active) {
+    bar.innerHTML = `
+      <div class="rb-l">
+        <svg class="rb-ring" viewBox="0 0 36 36" aria-hidden="true">
+          <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="3"/>
+          <circle id="rest-ring" cx="18" cy="18" r="15" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"
+            stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/>
+        </svg>
+        <div class="rb-t"><b id="rest-count" aria-live="off">${formatTimerTime(restRemaining())}</b><small>Repos</small></div>
+      </div>
+      <div class="rb-r">
+        <button class="rb-ghost" onclick="stopTimer()">Passer</button>
+        <button class="rb-btn" onclick="addRest(30)">+30 s</button>
+      </div>`;
+    updateRestUI();
+    return;
+  }
+  if (wkState.editId) {
+    bar.innerHTML = `
+    <div class="rb-l"><div class="rb-t"><b>Modification</b><small><span id="rb-prog">${seanceProgressLabel()}</span> · <span id="session-total">${fmtVol(wkState.total || 0)}</span> kg</small></div></div>
+    <button class="rb-btn" onclick="askFinishSeance()">Enregistrer</button>`;
+    return;
+  }
+  const started = !!wkTimer.startTs || Object.values(wkState.doneSets).some(Boolean);
+  bar.innerHTML = `
+    <button class="rb-l rb-timer${started && !wkTimer.running ? ' paused' : ''}" id="timer-toggle-btn" onclick="${wkTimer.startTs ? 'toggleWkTimer()' : 'startWkTimer();renderRunbar()'}" aria-label="Chrono de séance : pause ou reprise">
+      <div class="rb-t"><b id="session-timer">${wkTimer.startTs ? formatDur(Math.floor((Date.now() - wkTimer.startTs) / 1000)) : '00:00'}</b>
+        <small><span id="rb-prog">${seanceProgressLabel()}</span> · <span id="session-total">${fmtVol(wkState.total || 0)}</span> kg</small></div>
+    </button>
+    ${started
+      ? `<button class="rb-btn" onclick="askFinishSeance()">Terminer</button>`
+      : `<button class="rb-btn" onclick="startWkTimer();renderRunbar()">Démarrer</button>`}`;
+}
 
 function leaveSeance() { saveWkDraft(); navigate('dashboard'); }
 
@@ -1970,7 +1926,13 @@ function stopTimer() {
   timerState.active = false;
   renderRunbar();
 }
-function updateRestUI() { sxBtn(); }
+function updateRestUI() {
+  const left = restRemaining();
+  const c = document.getElementById('rest-count');
+  if (c) c.textContent = formatTimerTime(left);
+  const ring = document.getElementById('rest-ring');
+  if (ring) ring.style.strokeDashoffset = (94.25 * (1 - left / timerState.total)).toFixed(2);
+}
 
 function onTimerEnd() {
   try { navigator.vibrate([200, 100, 200]); } catch {}
@@ -1985,9 +1947,7 @@ function onTimerEnd() {
     osc.start(ctx.currentTime);
     osc.stop(ctx.currentTime + 0.6);
   } catch {}
-  showToast('Repos terminé · à toi');
-  // Exercice fini sans ressenti : on avance quand même
-  if (S.view === 'workout' && sxCurSet() == null && firstOpenEx() !== null) openEx(sxNextEx());
+  showToast('Repos terminé · série suivante');
 }
 
 function formatTimerTime(s) {
@@ -3945,6 +3905,7 @@ function progRows() {
     return p.length < 2 ? null : { n, m: TRACKED_MUSCLES.includes(exoMuscle(n)) ? exoMuscle(n) : 'Autres', from: p[0], to: p.at(-1), gain: kgDelta(p.at(-1).load - p[0].load) };
   }).filter(Boolean);
 }
+function kgTxt(v) { return String(v).replace('.', ','); }
 function gainTxt(v) { return !v ? 'stable' : `${v > 0 ? '+' : '−'}${kgTxt(Math.abs(v))}\u00A0kg`; }
 function gainEl(v) { return `<span class="pg-g ${v > 0 ? 'up' : v < 0 ? 'down' : ''}">${gainTxt(v)}</span>`; }
 const avgGain = rows => kgDelta(rows.reduce((t, r) => t + r.gain, 0) / rows.length);
@@ -4793,8 +4754,6 @@ const ICON_DROP     = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor
 const ICON_SCALE    = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="5" y="5" width="22" height="22" rx="6"/><path d="M11 13a7 7 0 0 1 10 0M16 13l2-3"/></svg>';
 const ICON_RUN      = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="19" cy="6" r="2.5"/><path d="M12 14l4-4 4 3 3 1M16 10l-2 7 5 4v6M14 17l-4 5H6"/></svg>';
 const ICON_CLOUD    = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 9.6 4.2 4.2 0 0 0 7 18z"/></svg>';
-const ICON_MORE = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18.5" cy="12" r="1.8"/></svg>';
-const ICON_PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-4-4L4 16z"/></svg>';
 const ICON_SWAP     = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4M3 8h13M17 20l4-4-4-4M21 16H8"/></svg>';
 const ICON_LATER    = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';
 const ICON_PERSON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>';
@@ -5130,7 +5089,7 @@ function initSwipe() {
   el.addEventListener('touchend', e => {
     if (document.body.classList.contains('menu-open')) return;
     // Zones qui ont leur propre geste horizontal : carrousel, onglets de muscle, graphiques (info-bulle)
-    if (e.target.closest?.('.sx, .rec-pager, canvas, .sets-tabs, .bl-seg')) return;
+    if (e.target.closest?.('.rec-pager, canvas, .sets-tabs, .bl-seg')) return;
     const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
     if (Date.now()-st>400 || Math.abs(dx)<60 || Math.abs(dx)<Math.abs(dy)*2) return;
     const idx=VIEWS.indexOf(S.view||'dashboard');
